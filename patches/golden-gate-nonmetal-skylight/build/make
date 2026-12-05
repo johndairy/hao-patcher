@@ -1,0 +1,11 @@
+#!/bin/sh
+# Build the x86_64 SkyLight compatibility wrapper re-exporting OCLP SkyLght2.
+#   build/make SKYLGHT2_DYLIB SKYLIGHT_ORIGINAL_DYLIB OUT_DYLIB
+set -eu
+SL2=${1:?path to OCLP SkyLght2 dylib}
+SLORIG=${2:?path to SkyLightOriginal dylib}
+OUT=${3:?output SkyLight dylib path}
+SRC=$(cd "$(dirname "$0")" && pwd)/skylight_shim.c
+
+clang -O2 -Wall -Wextra -dynamiclib -arch x86_64 -mmacosx-version-min=11.0   -fvisibility=hidden   -install_name /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight   -current_version 600.0.0 -compatibility_version 64.0.0   "$SRC"   -Wl,-reexport_library,"$SL2"   -Wl,-dylib_file,"/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal:$SLORIG"   -framework CoreFoundation   -o "$OUT"
+codesign --force --sign - "$OUT"

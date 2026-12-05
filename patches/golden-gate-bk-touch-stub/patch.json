@@ -1,0 +1,41 @@
+{
+ "revision": 1,
+ "pack": "nonmetal-common",
+ "stage": "oclp-hook",
+ "status": "product",
+ "validated": false,
+ "files": [
+  {
+   "path": "usr/lib/libbk_touch_stub.dylib",
+   "origin": {
+    "kind": "hao",
+    "note": "built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer"
+   }
+  },
+  {
+   "path": "usr/lib/dss_shim.dylib",
+   "edits": "edits/dss-shim.json",
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  }
+ ],
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": "any",
+  "gpu": [
+   "intel-snb",
+   "amd-terascale"
+  ],
+  "firmware": "any"
+ }
+}

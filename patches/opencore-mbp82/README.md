@@ -1,0 +1,21 @@
+# opencore-mbp82
+
+MacBookPro8,2 OpenCore EFI adjustments applied before `hao-opencore`:
+
+1. Injects any early Sandy Bridge / TeraScale 2 display or wired-network kexts absent from the linked kernel collections.
+2. Adds the Darwin 27.2+ XNU `_IOKernelAllocateWithPhysicalRestrict` sub-4 GB single-page DMA kernel patch required on Sandy Bridge machines with >4 GB RAM (prevents EHCI and legacy 32-bit DMA stalls without `KMA_LOMEM`).
+3. Ensures the `IOHIDFamily` USB topcase termination panic patch (`__ZN11IOHIDDevice12didTerminateEP9IOServicejPb`) is enabled.
+
+## Verify
+
+- `plutil -lint EFI/OC/config.plist` succeeds.
+- `Kernel.Patch` contains the Darwin 27.2+ `_IOKernelAllocateWithPhysicalRestrict` sub-4 GB DMA entry and the `IOHIDFamily` topcase panic patch.
+- On boot with 16 GB RAM, EHCI USB controllers and built-in keyboard/trackpad initialize without DMA stalls or termination panics.
+
+## Validation
+
+NEEDS VALIDATION: Not yet validated through a full image pipeline build; verified live on MacBookPro8,2 (26B131/25G342).
+
+## Revisions
+
+- r1 — initial MacBookPro8,2 OpenCore early-kext and kernel-patch recipe for 26B131.

@@ -9,7 +9,7 @@ A file made on the target lists what it is made *after* there. A *seed* file is 
 changes after install (`"content": "seed"` with a `"reason"`): `hao verify` checks it is there with its
 attributes, not its bytes.
 
-62 of 64 patches declare their files so far.
+68 of 71 patches declare their files so far.
 
 ## darwin27-kernel
 
@@ -114,6 +114,15 @@ Revision r5, status product. [Recipe](../patches/golden-gate-av1-encoder-x86/REA
 - `System/Library/Video/Plug-Ins/AV1EncoderSW.bundle/Contents/Info.plist`: from Apple · Golden Gate System volume; 1 edit, applied by the installer. Installed mode 0644, owner root:wheel, flags restricted.
   1. `av1-encoder-arm64-only`: plist.set CMClassImplementations:0:CMExecutableArchitectures = ["arm64"].
      VideoToolbox offers the AV1 software encoder to arm64 programs only: its x86_64 once-only table setup (+0x158b50) is AVX2 code without a CPU check (vpmovsxwd ymm at +0x158b7f), so on a CPU without AVX2 the first AV1 encode dies with SIGILL (diag#0053).
+
+## golden-gate-bk-touch-stub
+
+Revision r1, status product. [Recipe](../patches/golden-gate-bk-touch-stub/README.md)
+
+- `usr/lib/libbk_touch_stub.dylib`: whole file from hao. Built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer.
+- `usr/lib/dss_shim.dylib`: from hao (row display_state_shim); 1 edit, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
+  1. `load-bk-touch-stub`: macho.add-dylib LC_LOAD_DYLIB /usr/lib/libbk_touch_stub.dylib.
+     WindowServer loads BKTouchDeliveryObservation IPC stub via dss_shim.dylib so macOS 27 ExtensionKit panes stay connected under Tahoe 26 WindowServer.
 
 ## golden-gate-corespotlight-compat
 
@@ -241,6 +250,12 @@ Revision r15, status product. [Recipe](../patches/golden-gate-live-text-shared/R
 - `usr/lib/hao-live-text/libhao_input_coherence.dylib`: whole file from hao (row live_text_framework). Locks and unlocks the detector's input IOSurfaces before each execution.
 - `usr/lib/hao-live-text/build.json`: whole file from hao (row live_text_framework). The runtime's manifest (file hashes, load paths); golden-gate-live-text-service reads it.
 
+## golden-gate-mbp82-gpuswitch
+
+Revision r1, status product. [Recipe](../patches/golden-gate-mbp82-gpuswitch/README.md)
+
+- `Library/LaunchDaemons/local.hao.mbp82-gpuswitch.plist`: whole file from hao. Launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 0 once on MacBookPro8,2, then leaves /private/var/db/.hao-mbp82-gpuswitch.
+
 ## golden-gate-metal-argbuf
 
 Revision r12, status product. [Recipe](../patches/golden-gate-metal-argbuf/README.md)
@@ -311,6 +326,37 @@ Revision r16, status product. [Recipe](../patches/golden-gate-native-identities/
 - `usr/lib/hao/originals/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/managedcorespotlightd`: whole file from Apple. Copy of Golden Gate's own Apple-signed managedcorespotlightd (before golden-gate-corespotlight-compat re-signs it); path computed at build time by native_identities.py scan; root:wheel 0644. Made after every overlay file installed first.
 - `usr/lib/hao/originals/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent`: whole file from Apple. Copy of Golden Gate's own Apple-signed appstoreagent (with golden-gate-store); path computed at build time by native_identities.py scan; root:wheel 0644. Made after every overlay file installed first.
 - `usr/lib/hao/originals/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored`: whole file from Apple. Copy of Golden Gate's own Apple-signed appstored (with golden-gate-store); path computed at build time by native_identities.py scan; root:wheel 0644. Made after every overlay file installed first.
+
+## golden-gate-nonmetal-accel-fix
+
+Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/README.md)
+
+- `EFI/OC/Kexts/NonMetalAccelFix.kext`: whole file from every file under it from hao. Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist.
+
+## golden-gate-nonmetal-menubar
+
+Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/README.md)
+
+- `Library/Preferences/FeatureFlags/Domain/MenuBar.plist`: whole file from hao. Feature-flag plist (root 644, Data volume): sets MenuBarQFA.Enabled = false for non-Metal WindowServer menu bar compatibility.
+
+## golden-gate-nonmetal-quartzcore
+
+Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-quartzcore/README.md)
+
+- `System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore`: whole file from hao. Built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods.
+
+## golden-gate-nonmetal-skylight
+
+Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/README.md)
+
+- `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal`: from OCLP · Tahoe 26 SkyLightOriginal (non-Metal WindowServer graphics base); 3 edits, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
+  1. `sls-input-button-state-zext`: matcher (resolved sites only), resolved for 1 input.
+     Fix upper-byte garbage in SLSInputButtonState return register.
+  2. `sls-input-modkey-state-zext`: matcher (resolved sites only), resolved for 1 input.
+     Fix upper-byte garbage in SLSInputModKeyState return register.
+  3. `cps-equal-process`: matcher (resolved sites only), resolved for 1 input.
+     Fix _CPSEqualProcess return semantics under non-Metal Tahoe SkyLight.
+- `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight`: whole file from hao. Built from build/skylight_shim.c by build/make; re-exports OCLP SkyLght2 with 23 macOS 27 compatibility exports and WindowServer inverted-Y routing hook.
 
 ## golden-gate-root-launchservices
 
@@ -809,4 +855,4 @@ Revision r5, status product. [Recipe](../patches/rec-wifi-autojoin/README.md)
 
 ## Not declared yet
 
-opencore-generic, opencore-mbp92
+opencore-generic, opencore-mbp82, opencore-mbp92

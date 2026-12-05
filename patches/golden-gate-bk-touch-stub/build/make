@@ -1,0 +1,14 @@
+#!/bin/sh
+# Build /usr/lib/libbk_touch_stub.dylib (chained onto dss_shim.dylib via edits/dss-shim.json).
+#   build/make OUT_DYLIB
+set -eu
+OUT=${1:?output libbk_touch_stub.dylib path}
+SRC=$(cd "$(dirname "$0")" && pwd)/bk_touch_stub.m
+
+clang -O2 -arch x86_64 -mmacosx-version-min=14.0 -dynamiclib -fobjc-arc \
+  -Wall -Wextra -Wno-unused-parameter \
+  -install_name /usr/lib/libbk_touch_stub.dylib \
+  -Wl,-not_for_dyld_shared_cache \
+  -framework Foundation \
+  -o "$OUT" "$SRC"
+codesign --force --sign - "$OUT"

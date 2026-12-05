@@ -1,0 +1,31 @@
+{
+ "revision": 1,
+ "pack": "mbp82",
+ "stage": "post",
+ "inputs": [],
+ "status": "product",
+ "validated": false,
+ "files": [
+  {
+   "path": "Library/LaunchDaemons/local.hao.mbp82-gpuswitch.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 0 once on MacBookPro8,2, then leaves /private/var/db/.hao-mbp82-gpuswitch"
+   }
+  }
+ ],
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": "any",
+  "cpu": "any",
+  "gpu": [
+   "intel-snb",
+   "amd-terascale"
+  ],
+  "firmware": [
+   "none"
+  ]
+ }
+}

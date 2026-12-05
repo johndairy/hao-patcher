@@ -1,0 +1,29 @@
+{
+ "revision": 1,
+ "pack": "nonmetal-common",
+ "stage": "post",
+ "inputs": [],
+ "status": "product",
+ "validated": false,
+ "files": [
+  {
+   "path": "Library/Preferences/FeatureFlags/Domain/MenuBar.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "feature-flag plist (root 644, Data volume): sets MenuBarQFA.Enabled = false for non-Metal WindowServer menu bar compatibility"
+   }
+  }
+ ],
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": "any",
+  "cpu": "any",
+  "gpu": [
+   "intel-snb",
+   "amd-terascale"
+  ],
+  "firmware": "any"
+ }
+}

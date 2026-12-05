@@ -1,0 +1,30 @@
+{
+ "revision": 1,
+ "pack": "nonmetal-common",
+ "stage": "oclp-hook",
+ "status": "product",
+ "validated": false,
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": "any",
+  "gpu": [
+   "intel-snb",
+   "amd-terascale"
+  ],
+  "firmware": "any"
+ },
+ "files": [
+  {
+   "path": "System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+   "origin": {
+    "kind": "hao",
+    "note": "built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods"
+   }
+  }
+ ]
+}

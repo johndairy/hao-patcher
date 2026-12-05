@@ -1,0 +1,33 @@
+{
+ "revision": 1,
+ "pack": "nonmetal-common",
+ "stage": "post",
+ "status": "product",
+ "validated": false,
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": "any",
+  "gpu": [
+   "intel-snb",
+   "amd-terascale"
+  ],
+  "firmware": [
+   "none"
+  ]
+ },
+ "files": [
+  {
+   "path": "EFI/OC/Kexts/NonMetalAccelFix.kext",
+   "tree": true,
+   "origin": {
+    "kind": "hao",
+    "note": "Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist"
+   }
+  }
+ ]
+}
