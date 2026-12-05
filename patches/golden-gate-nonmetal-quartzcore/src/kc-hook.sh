@@ -5,7 +5,7 @@
 set -eu
 S=${1:?System mount}
 H=$(cd "$(dirname "$0")" && pwd)
-P=$(cd "$H/.." && pwd)
+PY=${OCLP_PYTHON:-python3}
 QC_DIR="$S/System/Library/Frameworks/QuartzCore.framework/Versions/A"
 QC_BIN="$QC_DIR/QuartzCore"
 QC2_BIN="$QC_DIR/QuartzCor2"
@@ -19,16 +19,20 @@ elif [ -f "$QC2_BIN" ]; then
   cp "$QC2_BIN" "$W/QuartzCor2"
 elif [ -f "$QC_BIN" ]; then
   cp "$QC_BIN" "$W/QuartzCor2"
-  install_name_tool -id /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCor2 "$W/QuartzCor2"
+  "$PY" -I "$H/set_install_name.py" "$W/QuartzCor2" \
+    /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore \
+    /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCor2
   codesign --force --sign - "$W/QuartzCor2"
 else
   echo "ERROR: Tahoe QuartzCore/QuartzCor2 donor binary not found" >&2
   exit 1
 fi
 
-SHIM_SRC=${NONMETAL_QUARTZCORE_SHIM:-$H/inputs/nonmetal_quartzcore/QuartzCore}
+SHIM_SRC=${NONMETAL_QUARTZCORE_SHIM:-$H/inputs/nonmetal_quartzcore}
+[ -f "$SHIM_SRC" ] || SHIM_SRC="$H/inputs/nonmetal_quartzcore/QuartzCore"
 if [ ! -f "$SHIM_SRC" ]; then
-  "$P/build/make" "$W/QuartzCor2" "$W/QuartzCore"
+  [ -x "$H/../build/make" ] || { echo "ERROR: staged nonmetal_quartzcore shim missing in $H/inputs" >&2; exit 1; }
+  "$H/../build/make" "$W/QuartzCor2" "$W/QuartzCore"
   SHIM_SRC="$W/QuartzCore"
 fi
 

@@ -9,7 +9,8 @@
    "path": "usr/lib/libbk_touch_stub.dylib",
    "origin": {
     "kind": "hao",
-    "note": "built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer"
+    "note": "built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer",
+    "row": "bk_touch_stub"
    }
   },
   {
@@ -37,5 +38,8 @@
    "amd-terascale"
   ],
   "firmware": "any"
- }
+ },
+ "inputs": [
+  "bk_touch_stub"
+ ]
 }

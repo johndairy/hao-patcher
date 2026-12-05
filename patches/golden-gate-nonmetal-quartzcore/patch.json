@@ -23,8 +23,12 @@
    "path": "System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
    "origin": {
     "kind": "hao",
-    "note": "built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods"
+    "note": "built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods",
+    "row": "nonmetal_quartzcore"
    }
   }
+ ],
+ "inputs": [
+  "nonmetal_quartzcore"
  ]
 }

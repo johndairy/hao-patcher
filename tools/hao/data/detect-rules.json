@@ -34,7 +34,8 @@
    ],
    "family": "Broadcom BCM4331",
    "patchsets": [
-    "Modern Wireless Common"
+    "Legacy Wireless",
+    "Legacy Wireless Extended"
    ]
   },
   {

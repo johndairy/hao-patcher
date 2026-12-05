@@ -1,0 +1,72 @@
+{
+ "format": 1,
+ "path": "System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal",
+ "arch": "x86_64",
+ "origin": {
+  "kind": "oclp",
+  "name": "Tahoe 26 SkyLightOriginal (non-Metal WindowServer graphics base)"
+ },
+ "applied_by": "installer",
+ "edits": [
+  {
+   "id": "sls-input-button-state-zext",
+   "kind": "matcher",
+   "resolved": {
+    "d2ffcddb3a4176c91c18e0b9bc45719fb7543248e545aa808497241c04f3dcfa": [
+     {
+      "at": 532419,
+      "before": "488b0089d98a840894010000",
+      "after": "488b000fb684189401000090",
+      "reason": "zero-extend byte return in SLSInputButtonState so arm64e/x86_64 callers see clean boolean status"
+     }
+    ]
+   },
+   "reason": "Fix upper-byte garbage in SLSInputButtonState return register"
+  },
+  {
+   "id": "sls-input-modkey-state-zext",
+   "kind": "matcher",
+   "resolved": {
+    "d2ffcddb3a4176c91c18e0b9bc45719fb7543248e545aa808497241c04f3dcfa": [
+     {
+      "at": 532819,
+      "before": "89d9488b00488d15514941008b0c8a8548080f95c0eb02",
+      "after": "488b3031c0488d15514941008b0c9a854e080f95c0eb02",
+      "reason": "zero eax before setne %al in SLSInputModKeyState fast path"
+     },
+     {
+      "at": 532869,
+      "before": "488b014863cb8a8408b4010000ebd8",
+      "after": "488b0189d90fb68408b4010000ebd8",
+      "reason": "zero-extend byte load in SLSInputModKeyState table path"
+     }
+    ]
+   },
+   "reason": "Fix upper-byte garbage in SLSInputModKeyState return register"
+  },
+  {
+   "id": "cps-equal-process",
+   "kind": "matcher",
+   "resolved": {
+    "d2ffcddb3a4176c91c18e0b9bc45719fb7543248e545aa808497241c04f3dcfa": [
+     {
+      "at": 2328018,
+      "before": "8b078b57048b0e448b4604bffeffffff89c6e843e3240085c00f94c0",
+      "after": "8b0e448b46048b378b5704bffeffffffe845e3240083f80119c0f7d8",
+      "reason": "fix _CPSEqualProcess comparison return value for Dock and menu-bar tracking"
+     }
+    ]
+   },
+   "reason": "Fix _CPSEqualProcess return semantics under non-Metal Tahoe SkyLight"
+  }
+ ],
+ "sign": {
+  "mode": "adhoc",
+  "preserve": [
+   "identifier",
+   "entitlements",
+   "flags",
+   "runtime"
+  ]
+ }
+}

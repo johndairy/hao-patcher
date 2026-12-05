@@ -26,8 +26,12 @@
    "tree": true,
    "origin": {
     "kind": "hao",
-    "note": "Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist"
+    "note": "Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist",
+    "row": "nonmetal_accel_fix"
    }
   }
+ ],
+ "inputs": [
+  "nonmetal_accel_fix"
  ]
 }

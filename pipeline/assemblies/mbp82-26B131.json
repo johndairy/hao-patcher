@@ -13,7 +13,7 @@
     "boot": "tahoe_boot_donors",
     "driverkit": "tahoe_driverkit_donors",
     "recovery": "tahoe_recovery_donors",
-    "hardware": "oclp_hardware"
+    "hardware": "oclp_hardware_mbp82"
   },
   "workspace_size_bytes": 220000000000,
   "repo": "store/images/mbp82-26B131"

@@ -34,8 +34,12 @@
    "path": "System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
    "origin": {
     "kind": "hao",
-    "note": "built from build/skylight_shim.c by build/make; re-exports OCLP SkyLght2 with 23 macOS 27 compatibility exports and WindowServer inverted-Y routing hook"
+    "note": "built from build/skylight_shim.c by build/make; re-exports OCLP SkyLght2 with 23 macOS 27 compatibility exports and WindowServer inverted-Y routing hook",
+    "row": "nonmetal_skylight"
    }
   }
+ ],
+ "inputs": [
+  "nonmetal_skylight"
  ]
 }

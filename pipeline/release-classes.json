@@ -697,6 +697,38 @@
    "class": "ours",
    "publish": "tar",
    "reason": "LLVM 15.0.7 universal AIR tools and the legacy runtime assembler, built by tools/metal-llvm/make"
+  },
+  "oclp_hardware_mbp82": {
+   "class": "made-on-mac",
+   "producer": "tools/oclp-hardware (--profile profiles/mbp82.json, OCLP at the assembly's commit)",
+   "inputs": [
+    "psp_2.0.5",
+    "oclp_source"
+   ],
+   "reason": "OCLP's legacy hardware overlay for MacBookPro8,2: non-Metal Intel HD 3000 + AMD TeraScale 2 GPU, legacy Wi-Fi and audio binaries from PatcherSupportPkg"
+  },
+  "nonmetal_accel_fix": {
+   "class": "ours",
+   "producer": "patches/golden-gate-nonmetal-accel-fix/build/make",
+   "reason": "NonMetalAccelFix.kext v1.0.8 Lilu plugin compiled from patches/golden-gate-nonmetal-accel-fix/build",
+   "include": [
+    "NonMetalAccelFix.kext"
+   ]
+  },
+  "nonmetal_skylight": {
+   "class": "ours",
+   "producer": "patches/golden-gate-nonmetal-skylight/build/make",
+   "reason": "x86_64 SkyLight compatibility wrapper compiled from patches/golden-gate-nonmetal-skylight/build"
+  },
+  "nonmetal_quartzcore": {
+   "class": "ours",
+   "producer": "patches/golden-gate-nonmetal-quartzcore/build/make",
+   "reason": "x86_64 QuartzCore compatibility wrapper compiled from patches/golden-gate-nonmetal-quartzcore/build"
+  },
+  "bk_touch_stub": {
+   "class": "ours",
+   "producer": "patches/golden-gate-bk-touch-stub/build/make",
+   "reason": "x86_64 BKTouchDeliveryObservation stub compiled from patches/golden-gate-bk-touch-stub/build"
   }
  }
 }

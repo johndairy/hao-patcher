@@ -88,9 +88,13 @@
   "third_party_sata_ssd": true,
   "oclp_patch_sets_record": [
    "Non-Metal Common",
+   "Non-Metal IOAccelerator Common",
+   "High Sierra GVA",
+   "AMD TeraScale Common",
    "Intel Sandy Bridge",
    "AMD TeraScale 2",
-   "Modern Wireless Common",
+   "Legacy Wireless",
+   "Legacy Wireless Extended",
    "Modern Audio"
   ],
   "pci": [
