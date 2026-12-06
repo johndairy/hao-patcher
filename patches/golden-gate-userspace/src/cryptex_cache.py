@@ -55,7 +55,7 @@ def local_imports(path, folder):
 
 
 # Data files a module of the image build reads (they decide bytes as its code does).
-DATA_FILES = ('prespecialization-26B131.json', 'model-gates.json', 'compat-locators.json')
+DATA_FILES = ('prespecialization-26B131.json', 'prespecialization-nonmetal-26B131.json', 'model-gates.json', 'compat-locators.json')
 
 
 def source_files(folder):
@@ -124,13 +124,19 @@ def host_lines(folder, rows, driverkit, donor_tool):
 
 def target_lines():
     """The target the images are made for: its model and the part of its platform data the images depend on
-    (HAO_TARGET_MODEL, HAO_TARGET_DATA's "model_gates", which decide the model-gate edits of src/model_gates.py), so a
-    cached image pair is reused only for the same target. Other platform data (the model's OpenCore reasons) does not
-    change the images and does not enter the key."""
+    (HAO_TARGET_MODEL, HAO_TARGET_DATA's "model_gates", and optional "prespecialization_extra"), so a cached image pair
+    is reused only for the same target. Other platform data (the model's OpenCore reasons) does not change the images
+    and does not enter the key."""
     path = os.environ.get('HAO_TARGET_DATA')
-    gates = json.loads(Path(path).read_text()).get('model_gates') if path and Path(path).is_file() else None
+    pdata = json.loads(Path(path).read_text()) if path and Path(path).is_file() else {}
+    gates = pdata.get('model_gates')
     data = hashlib.sha256(json.dumps(gates, sort_keys=True).encode()).hexdigest() if gates is not None else 'none'
-    return [f'target model {os.environ.get("HAO_TARGET_MODEL") or "none"}', f'target model_gates {data}']
+    lines = [f'target model {os.environ.get("HAO_TARGET_MODEL") or "none"}', f'target model_gates {data}']
+    extra = pdata.get('prespecialization_extra')
+    if extra:
+        extra_hash = hashlib.sha256(json.dumps(sorted(set(extra)), sort_keys=True).encode()).hexdigest()
+        lines.append(f'target prespecialization_extra {extra_hash}')
+    return lines
 
 
 def guest_lines():

@@ -363,9 +363,12 @@ unlisted ad hoc one.
 
 ## Validation
 
+NEEDS VALIDATION: r99 adds optional platform_data.prespecialization_extra (nonmetal SkyLight descriptor-slot edits); pending clean-install boot test on MacBookPro8,2.
+
 Laptop 2026-11-22, a MacBookPro9,2: the dev-beta image c3c0a5b (26B131, built from 7459d3e6 with r97; profile dev-beta-v0.0.1: the beta set plus dev-access) was pushed, booted to Setup and used (Maps, System Settings, Weather, Control Center). Its QEMU first boot passed in 490 s with the shared cache rebuilt in place and checked against the release (UUID 31DA2287, 36 files). Known issues, not this recipe's: first boot is slow (load above 400 for several minutes) and Setup's Transfer pane leaves its selection ring on "From a Mac".
 
 ## Revisions
+- r99 2026-12-06 Optional `platform_data.prespecialization_extra` support (`nonmetal` adds SkyLight descriptor-slot edits from `src/prespecialization-nonmetal-26B131.json`, keyed in `cryptex_cache.py`; Metal and generic targets remain byte-identical).
 - r98 2026-11-22 Validated r97 on hardware (Validation). Nothing it installs changes.
 - r97 2026-11-21 Input row `hao_runtime` (26B131) now names the payload built with hao-runtime 497f126 (hao-runtime-26B131-20261120-497f126-stock). No recipe change.
 - r96 2026-11-19 compact_image keeps its first image under a .dmg name (`built_path`: .golden-gate-os.built.dmg): hdiutil recognises a raw image by that extension, and r95's .dmg.built stopped the VM build ("attach failed - image not recognized"). install_cryptex removes one an earlier run left.

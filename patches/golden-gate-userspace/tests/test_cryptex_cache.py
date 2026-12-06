@@ -140,6 +140,16 @@ class TargetLines(unittest.TestCase):
         self.assertNotEqual(self.lines(gates, model='N'), base)
         self.assertEqual(self.lines({'opencore_generic': True})[1], 'target model_gates none')
 
+    def test_prespecialization_extra_changes_target_lines(self):
+        gates = {'model_gates': {'renamed': 'X'}}
+        base = self.lines(gates)
+        self.assertEqual(len(base), 2)
+        with_extra = self.lines(dict(gates, prespecialization_extra=['nonmetal']))
+        self.assertEqual(len(with_extra), 3)
+        self.assertEqual(with_extra[:2], base)
+        self.assertTrue(with_extra[2].startswith('target prespecialization_extra '))
+        self.assertNotEqual(with_extra, base)
+
 
 class Copy(unittest.TestCase):
     def holey(self, path):

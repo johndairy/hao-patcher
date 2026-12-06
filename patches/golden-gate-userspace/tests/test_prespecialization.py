@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location('prespecialization', ROOT/'prespecialization.py')
 P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
-DATA = P.load()
+DATA = P.load(extras=())
 MAIN, SIX = 'dyld_shared_cache_x86_64', 'dyld_shared_cache_x86_64.06'
 
 
@@ -172,6 +172,99 @@ class RealCache(unittest.TestCase):
         self.assertFalse(any(swift(p) for p in agx))
         self.assertTrue(swift('/System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi'))
 
+
+    def test_nonmetal_plan_resolves_on_the_real_cache(self):
+        folder = Path(os.environ['USERSPACE_X86_CACHE'])
+        merged = P.load(extras=('nonmetal',))
+        plan = P.plan_cache_family(folder, data=merged)
+        self.assertEqual({p.name: len(c) for p, c in plan.items()}, {MAIN: 2, SIX: 311})
+        self.assertIn('/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight', merged['overridden'])
+
+
+class NonMetalExtra(unittest.TestCase):
+    SKYLIGHT = '/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight'
+
+    def test_target_extras_validation(self):
+        self.assertEqual(P.target_extras({}), ())
+        self.assertEqual(P.target_extras({'prespecialization_extra': []}), ())
+        self.assertEqual(P.target_extras({'prespecialization_extra': ['nonmetal', 'nonmetal']}), ('nonmetal',))
+        with self.assertRaisesRegex(ValueError, 'unknown prespecialization_extra'):
+            P.target_extras({'prespecialization_extra': ['bogus']})
+        with self.assertRaisesRegex(ValueError, 'must be a list'):
+            P.target_extras({'prespecialization_extra': 'nonmetal'})
+
+    def test_merge_extra_rejects_uuid_mismatch_and_overlap(self):
+        bad_uuid = {'cache_uuid': '00' * 16, 'overridden': [], 'descriptor_slots_dropped': {}, 'files': {}}
+        with self.assertRaisesRegex(ValueError, 'cache UUID'):
+            P.merge_extra(DATA, bad_uuid)
+        first = DATA['files'][SIX]['edits'][0]
+        overlap = {
+            'cache_uuid': DATA['cache_uuid'],
+            'overridden': [self.SKYLIGHT],
+            'descriptor_slots_dropped': {self.SKYLIGHT: 1},
+            'files': {SIX: {'sha256': DATA['files'][SIX]['sha256'], 'edits': [first]}},
+        }
+        with self.assertRaisesRegex(ValueError, 'overlapping edits'):
+            P.merge_extra(DATA, overlap)
+
+    def test_extract_extra_returns_only_delta(self):
+        extra_edit = {
+            'id': 'descriptor-map-overridden',
+            'at': 0x100,
+            'before': '1122334455667788',
+            'after': '0000000000667788',
+            'address': '0x7ff800000100',
+            'reason': 'synthetic SkyLight delta slot',
+        }
+        gen = {
+            'cache_uuid': DATA['cache_uuid'],
+            'overridden': sorted(DATA['overridden'] + [self.SKYLIGHT]),
+            'descriptor_slots_dropped': {**DATA['descriptor_slots_dropped'], self.SKYLIGHT: 1},
+            'files': [
+                {'file': 'main', 'sha256': DATA['files'][MAIN]['sha256'], 'edits': list(DATA['files'][MAIN]['edits'])},
+                {'file': '.06', 'sha256': DATA['files'][SIX]['sha256'], 'edits': list(DATA['files'][SIX]['edits']) + [extra_edit]},
+            ],
+        }
+        delta = P.extract_extra(gen, 'nonmetal', base=DATA)
+        self.assertEqual(delta['profile'], 'nonmetal')
+        self.assertEqual(delta['overridden'], [self.SKYLIGHT])
+        self.assertEqual(delta['descriptor_slots_dropped'], {self.SKYLIGHT: 1})
+        self.assertEqual(list(delta['files']), [SIX])
+        self.assertEqual(delta['files'][SIX]['edits'], [extra_edit])
+
+    def test_nonmetal_extra_file_and_gate(self):
+        extra_path = P.EXTRAS['nonmetal']
+        self.assertTrue(extra_path.is_file(), f'missing {extra_path}')
+        extra = json.loads(extra_path.read_text())
+        self.assertEqual(extra['cache_uuid'], DATA['cache_uuid'])
+        self.assertEqual(extra['overridden'], [self.SKYLIGHT])
+        self.assertEqual(extra['descriptor_slots_dropped'], {self.SKYLIGHT: 198})
+        self.assertEqual(list(extra['files']), [SIX])
+        self.assertEqual(len(extra['files'][SIX]['edits']), 198)
+        for e in extra['files'][SIX]['edits']:
+            before, after = bytes.fromhex(e['before']), bytes.fromhex(e['after'])
+            self.assertEqual(len(before), 8)
+            self.assertEqual(after[:5], bytes(5))
+            self.assertEqual(after[5:], before[5:])
+            self.assertNotEqual(before[:5], bytes(5))
+        merged = P.load(extras=('nonmetal',))
+        self.assertEqual(len(merged['files'][SIX]['edits']), 311)
+        import cryptex_cache
+        self.assertIn('prespecialization-nonmetal-26B131.json', cryptex_cache.source_files(ROOT))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'System'
+            for p in DATA['overridden'] + [self.SKYLIGHT]:
+                f = root / p.lstrip('/')
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(b'x')
+            rec = P.gate(root, None, data=merged, paths=merged['overridden'] + ['/usr/lib/libobjc.A.dylib'], swift=lambda p: True)
+            self.assertEqual(rec['descriptor_slots_dropped'], 311)
+            self.assertEqual(rec['extras'], ['nonmetal'])
+            f = root / 'usr/lib/libobjc.A.dylib'
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(b'x')
+            with self.assertRaisesRegex(SystemExit, r"new: \['/usr/lib/libobjc.A.dylib'\]"):
+                P.gate(root, None, data=merged, paths=merged['overridden'] + ['/usr/lib/libobjc.A.dylib'], swift=lambda p: True)
 
 if __name__ == '__main__':
     unittest.main()

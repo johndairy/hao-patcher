@@ -13,15 +13,19 @@ generator (`make prespecialization-overrides`), do two things:
 The third reader, the conformance-block callback, stays: dyld's conformance table is invalid for an overridden image
 with __swift5_proto.
 
-The edits are right for the set of overridden images they were made for and for any smaller one. An image the set
-gains could hand out a cache descriptor for a library loaded from disk, so gate() refuses it (the generator's gate showed
-0 of 2,762 Apple entries and 0 of 1,282 catalog keys referencing an image of that set). An image the set loses (e.g. a
-generic image without the Wi-Fi platform pack's WiFiPeerToPeer override) only has its descriptor slots nulled while
-the cache copy is the one loaded: those names take the runtime's ordinary path, correct and a little slower, so gate()
-records it and goes on.
+Targets that override additional Swift-bearing cache images (e.g. non-Metal targets replacing SkyLight on disk) opt in
+via platform_data `prespecialization_extra` (read from HAO_TARGET_DATA), merging an additive delta file (such as
+prespecialization-nonmetal-26B131.json) onto the base recipe without changing Metal or generic targets.
 
-    python3.14 -I prespecialization.py plan CACHE_DIR          print the planned edits per cache file
-    python3.14 -I prespecialization.py gate SYSTEM CACHE_DIR   check SYSTEM's overridden set against the recipe's
+The edits are right for the set of overridden images they were made for and for any smaller one. An image the set
+gains could hand out a cache descriptor for a library loaded from disk, so gate() refuses it. An image the set loses
+(e.g. a generic image without the Wi-Fi platform pack's WiFiPeerToPeer override) only has its descriptor slots nulled
+while the cache copy is the one loaded: those names take the runtime's ordinary path, correct and a little slower, so
+gate() records it and goes on.
+
+    python3.14 -I prespecialization.py plan CACHE_DIR                               print the planned edits per cache file
+    python3.14 -I prespecialization.py gate SYSTEM CACHE_DIR                        check SYSTEM's overridden set against the recipe's
+    python3.14 -I prespecialization.py extract-extra PROFILE GEN_JSON OUTPUT_JSON   extract additive delta edits from generator output
 """
 import json
 import os
@@ -32,6 +36,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import swift_refs  # noqa: E402
 
 DATA = Path(__file__).with_name('prespecialization-26B131.json')
+EXTRAS = {
+    'nonmetal': Path(__file__).with_name('prespecialization-nonmetal-26B131.json'),
+}
 UUID_AT = 0x58   # dyld_cache_header.uuid
 # dyld itself is in the image list but is never loaded from the cache, so its file does not count.
 NOT_LOADED = frozenset({'/usr/lib/dyld'})
@@ -39,8 +46,169 @@ REGENERATE = ('the shared-cache generator: make prespecialization-overrides CACH
               '--output RECIPE.json, then src/prespecialization-26B131.json and edits/cache-*.json')
 
 
-def load():
-    return json.loads(DATA.read_text())
+def target_extras(target_data=None):
+    """Sorted unique extra profile names from HAO_TARGET_DATA's prespecialization_extra, or ()."""
+    if target_data is None:
+        path = os.environ.get('HAO_TARGET_DATA')
+        target_data = json.loads(Path(path).read_text()) if path and Path(path).is_file() else {}
+    raw = target_data.get('prespecialization_extra')
+    if not raw:
+        return ()
+    if not isinstance(raw, list) or not all(isinstance(x, str) for x in raw):
+        raise ValueError('prespecialization: prespecialization_extra must be a list of profile names')
+    unknown = sorted(set(raw) - set(EXTRAS))
+    if unknown:
+        raise ValueError(f'prespecialization: unknown prespecialization_extra profile(s): {unknown}')
+    return tuple(sorted(set(raw)))
+
+
+def _check_non_overlapping(fname, edits):
+    spans = sorted((e['at'], e['at'] + len(bytes.fromhex(e['before']))) for e in edits)
+    for a, b in zip(spans, spans[1:]):
+        if a[1] > b[0]:
+            raise ValueError(f'prespecialization: overlapping edits in {fname} at {b[0]:#x}')
+
+
+def merge_extra(base, extra):
+    """Return a new recipe dict with EXTRA merged onto BASE without mutating BASE."""
+    if extra.get('cache_uuid') != base.get('cache_uuid'):
+        raise ValueError(f'prespecialization: extra cache UUID {extra.get("cache_uuid")} differs from {base.get("cache_uuid")}')
+    overlap_slots = sorted(set(base['descriptor_slots_dropped']) & set(extra['descriptor_slots_dropped']))
+    if overlap_slots:
+        raise ValueError(f'prespecialization: extra duplicates descriptor_slots_dropped for {overlap_slots}')
+
+    files = {
+        fname: {'sha256': entry['sha256'], 'edits': list(entry['edits'])}
+        for fname, entry in base['files'].items()
+    }
+    for fname, entry in extra['files'].items():
+        if fname in files:
+            if files[fname]['sha256'] != entry['sha256']:
+                raise ValueError(f'prespecialization: extra sha256 mismatch for {fname}')
+            merged_edits = sorted(files[fname]['edits'] + list(entry['edits']), key=lambda e: e['at'])
+            _check_non_overlapping(fname, merged_edits)
+            files[fname] = {'sha256': entry['sha256'], 'edits': merged_edits}
+        else:
+            sorted_edits = sorted(entry['edits'], key=lambda e: e['at'])
+            _check_non_overlapping(fname, sorted_edits)
+            files[fname] = {'sha256': entry['sha256'], 'edits': sorted_edits}
+
+    blocked = {
+        'apple_entries': base['blocked']['apple_entries'] + extra.get('blocked', {}).get('apple_entries', 0),
+        'catalog_keys': base['blocked']['catalog_keys'] + extra.get('blocked', {}).get('catalog_keys', 0),
+    }
+    merged = dict(base)
+    merged['overridden'] = sorted(set(base['overridden']) | set(extra['overridden']))
+    merged['descriptor_slots_dropped'] = dict(sorted({
+        **base['descriptor_slots_dropped'],
+        **extra['descriptor_slots_dropped'],
+    }.items()))
+    merged['blocked'] = blocked
+    merged['files'] = files
+    extras = set(base.get('extras', ()))
+    if extra.get('profile'):
+        extras.add(extra['profile'])
+    if extras:
+        merged['extras'] = sorted(extras)
+    return merged
+
+
+def load(extras=None):
+    data = json.loads(DATA.read_text())
+    names = target_extras() if extras is None else tuple(sorted(set(extras)))
+    for name in names:
+        if name not in EXTRAS:
+            raise ValueError(f'prespecialization: unknown extra profile: {name}')
+        extra = json.loads(EXTRAS[name].read_text())
+        data = merge_extra(data, extra)
+    return data
+
+
+def _map_generator_filename(entry):
+    name = entry.get('file', '')
+    if name == 'main':
+        return 'dyld_shared_cache_x86_64'
+    if name.startswith('.'):
+        return 'dyld_shared_cache_x86_64' + name
+    return Path(entry.get('path') or name).name
+
+
+def _normalize_edit(e):
+    at = e['at'] if 'at' in e else e['offset']
+    addr = e.get('address', '')
+    if isinstance(addr, int):
+        addr = f'{addr:#x}'
+    return {
+        'id': e.get('id') or e.get('kind') or 'descriptor-map-overridden',
+        'at': int(at),
+        'before': e['before'],
+        'after': e['after'],
+        'address': addr,
+        'reason': e.get('reason', ''),
+    }
+
+
+def extract_extra(generator_data, profile, base=None):
+    """Extract only the additive delta from a `make prespecialization-overrides` JSON object."""
+    base = base or json.loads(DATA.read_text())
+    if generator_data.get('cache_uuid') != base.get('cache_uuid'):
+        raise ValueError(f'prespecialization: generator cache UUID {generator_data.get("cache_uuid")} differs from {base.get("cache_uuid")}')
+
+    raw_files = generator_data.get('files', [])
+    if isinstance(raw_files, dict):
+        gen_files = {k: {'sha256': v['sha256'], 'edits': [_normalize_edit(e) for e in v['edits']]}
+                     for k, v in raw_files.items()}
+    else:
+        gen_files = {}
+        for entry in raw_files:
+            fname = _map_generator_filename(entry)
+            gen_files[fname] = {
+                'sha256': entry['sha256'],
+                'edits': [_normalize_edit(e) for e in entry['edits']],
+            }
+
+    delta_files = {}
+    for fname, bentry in base['files'].items():
+        if fname not in gen_files:
+            raise ValueError(f'prespecialization: generator output missing base file {fname}')
+        gentry = gen_files[fname]
+        if gentry['sha256'] != bentry['sha256']:
+            raise ValueError(f'prespecialization: generator sha256 mismatch for {fname}')
+        base_keys = {(e['at'], e['before'], e['after']) for e in bentry['edits']}
+        gen_keys = {(e['at'], e['before'], e['after']) for e in gentry['edits']}
+        missing = base_keys - gen_keys
+        if missing:
+            raise ValueError(f'prespecialization: generator output missing {len(missing)} base edit(s) in {fname}')
+        extra_edits = sorted(
+            [e for e in gentry['edits'] if (e['at'], e['before'], e['after']) not in base_keys],
+            key=lambda e: e['at'],
+        )
+        if extra_edits:
+            _check_non_overlapping(fname, extra_edits)
+            delta_files[fname] = {'sha256': gentry['sha256'], 'edits': extra_edits}
+
+    for fname, gentry in gen_files.items():
+        if fname not in base['files'] and gentry['edits']:
+            sorted_edits = sorted(gentry['edits'], key=lambda e: e['at'])
+            _check_non_overlapping(fname, sorted_edits)
+            delta_files[fname] = {'sha256': gentry['sha256'], 'edits': sorted_edits}
+
+    base_overridden = set(base['overridden'])
+    new_overridden = sorted(set(generator_data['overridden']) - base_overridden)
+    base_slots = base['descriptor_slots_dropped']
+    new_slots = dict(sorted(
+        (k, v) for k, v in generator_data['descriptor_slots_dropped'].items() if k not in base_slots
+    ))
+    return {
+        'schema': 1,
+        'profile': profile,
+        'generator': 'shared-cache generator: make prespecialization-overrides CACHE_MAIN --overridden LIST (delta via prespecialization.py extract-extra)',
+        'cache_uuid': base['cache_uuid'],
+        'overridden': new_overridden,
+        'descriptor_slots_dropped': new_slots,
+        'blocked': generator_data.get('blocked', {'apple_entries': 0, 'catalog_keys': 0}),
+        'files': delta_files,
+    }
 
 
 def cache_uuid(directory):
@@ -127,8 +295,11 @@ def gate(system, directory, data=None, paths=None, swift=None):
     if added:
         raise SystemExit('prespecialization: the image overrides cache images the edits were not made for '
                          f'(new: {added}; each carries Swift metadata). Regenerate: {REGENERATE}')
-    return dict(overridden=len(found), descriptor_slots_dropped=sum(data['descriptor_slots_dropped'].values()),
-                blocked=data['blocked'], ignored_without_swift=without, gone_null_slots=gone)
+    rec = dict(overridden=len(found), descriptor_slots_dropped=sum(data['descriptor_slots_dropped'].values()),
+               blocked=data['blocked'], ignored_without_swift=without, gone_null_slots=gone)
+    if data.get('extras'):
+        rec['extras'] = list(data['extras'])
+    return rec
 
 
 def main(argv=None):
@@ -138,6 +309,13 @@ def main(argv=None):
         print(json.dumps({str(p): [(o, b.hex(), a.hex(), r) for o, b, a, r in c] for p, c in plan.items()}, indent=1))
     elif argv[:1] == ['gate'] and len(argv) == 3:
         print(json.dumps(gate(argv[1], argv[2])))
+    elif argv[:1] == ['extract-extra'] and len(argv) == 4:
+        _, profile, gen_path, out_path = argv
+        gen_data = json.loads(Path(gen_path).read_text())
+        extra = extract_extra(gen_data, profile)
+        Path(out_path).write_text(json.dumps(extra, indent=1) + '\n')
+        total = sum(len(v['edits']) for v in extra['files'].values())
+        print(f'Wrote {out_path}: profile={profile}, overridden={extra["overridden"]}, edits={total}')
     else:
         sys.exit(__doc__)
 
