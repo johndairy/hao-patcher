@@ -1,5 +1,5 @@
 {
- "revision": 1,
+ "revision": 2,
  "pack": "nonmetal-common",
  "stage": "oclp-hook",
  "status": "product",
@@ -14,8 +14,8 @@
    }
   },
   {
-   "path": "usr/lib/dss_shim.dylib",
-   "edits": "edits/dss-shim.json",
+   "path": "usr/lib/windowserver_filter.dylib",
+   "edits": "edits/windowserver-filter.json",
    "install": {
     "mode": "0755",
     "owner": "root:wheel",

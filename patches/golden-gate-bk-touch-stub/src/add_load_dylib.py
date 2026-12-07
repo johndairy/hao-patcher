@@ -35,7 +35,8 @@ def add(data, path):
             if cmd in DYLIB_CMDS:
                 text = bytes(data[at+struct.unpack_from('<I', data, at+8)[0]:at+size]).split(b'\0')[0]
                 if text == path.encode():
-                    raise ValueError(f'{path} is already referenced')
+                    print(f'x86_64 slice at {start:#x}: {path} already referenced; unchanged')
+                    return bytes(data)
             at += size
         end = start+32+sizeofcmds
         if at != end:

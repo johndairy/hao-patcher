@@ -1,0 +1,35 @@
+{
+ "format": 1,
+ "path": "usr/lib/windowserver_filter.dylib",
+ "arch": "x86_64",
+ "origin": {
+  "kind": "hao",
+  "row": "windowserver_filter_shim",
+  "note": "after golden-gate-windowserver-filter: chains libbk_touch_stub.dylib onto windowserver_filter.dylib because dss_shim.dylib has 0 bytes of load-command padding left after windowserver_filter.dylib is added"
+ },
+ "applied_by": "installer",
+ "edits": [
+  {
+   "id": "load-bk-touch-stub",
+   "kind": "op",
+   "op": "macho.add-dylib",
+   "args": {
+    "path": "/usr/lib/libbk_touch_stub.dylib",
+    "weak": false,
+    "timestamp": 2,
+    "current_version": 65536,
+    "compat_version": 65536
+   },
+   "reason": "WindowServer loads BKTouchDeliveryObservation IPC stub via windowserver_filter.dylib (loaded by dss_shim.dylib) so macOS 27 ExtensionKit panes stay connected under Tahoe 26 WindowServer"
+  }
+ ],
+ "sign": {
+  "mode": "adhoc",
+  "preserve": [
+   "identifier",
+   "entitlements",
+   "flags",
+   "runtime"
+  ]
+ }
+}

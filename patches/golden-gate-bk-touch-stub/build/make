@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build /usr/lib/libbk_touch_stub.dylib (chained onto dss_shim.dylib via edits/dss-shim.json).
+# Build /usr/lib/libbk_touch_stub.dylib (chained onto windowserver_filter.dylib via edits/windowserver-filter.json).
 #   build/make OUT_DYLIB
 set -eu
 OUT=${1:?output libbk_touch_stub.dylib path}
