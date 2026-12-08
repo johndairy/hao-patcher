@@ -683,5 +683,14 @@
   "target_darwin_major": 27,
   "psp_version": "2.0.5",
   "oclp_version": "3.0.0-rc.5",
-  "psp_sha256": "1c290781bc726759ff37a110ffcb7182a6c6fd3d8ebce112d134d482c8de52a3"
+  "psp_sha256": "1c290781bc726759ff37a110ffcb7182a6c6fd3d8ebce112d134d482c8de52a3",
+  "symbol_rebinds": [
+    {
+      "bundle": "/System/Library/Extensions/IOAcceleratorFamily2.kext",
+      "executable": "Contents/MacOS/IOAcceleratorFamily2",
+      "from": "__ZN9IOSurface19getIndexedTimestampEy",
+      "to": "__ZNK9IOSurface19getIndexedTimestampEy",
+      "reason": "Tahoe IOSurface.kext (393.5.11) const-qualified IOSurface::getIndexedTimestamp(uint64_t)"
+    }
+  ]
 }

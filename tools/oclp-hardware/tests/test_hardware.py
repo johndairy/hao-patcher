@@ -7,6 +7,7 @@ import plistlib
 import runpy
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -143,6 +144,47 @@ class Hardware(unittest.TestCase):
     def test_live_root_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'offline System/Data'):
             INSTALL['apply']('/unused','/','/unused')
+
+
+    def test_symbol_rebind_updates_undef_and_is_idempotent(self):
+        old_sym = '__ZN9IOSurface19getIndexedTimestampEy'
+        new_sym = '__ZNK9IOSurface19getIndexedTimestampEy'
+        # Build a minimal valid x86_64 MH_KEXT_BUNDLE with __TEXT (1 page), __LINKEDIT, and LC_SYMTAB
+        page = 0x1000
+        strtab = b'\x00' + old_sym.encode('ascii') + b'\x00'
+        strtab += b'\x00' * ((16 - len(strtab) % 16) % 16)
+        nlist = struct.pack('<IBBHQ', 1, 0x01, 0, 0, 0)  # N_EXT | N_UNDF
+        linkedit_data = nlist + strtab
+        seg_text = struct.pack('<II16sQQQQIIII', 0x19, 72, b'__TEXT', 0, page, 0, page, 5, 5, 0, 0)
+        seg_le = struct.pack('<II16sQQQQIIII', 0x19, 72, b'__LINKEDIT', page, page, page, len(linkedit_data), 1, 1, 0, 0)
+        lc_sym = struct.pack('<IIIIII', 0x2, 24, page, 1, page + len(nlist), len(strtab))
+        cmds = seg_text + seg_le + lc_sym
+        hdr = struct.pack('<8I', 0xFEEDFACF, 0x01000007, 3, 11, 3, len(cmds), 0, 0)
+        macho = hdr + cmds + b'\x00' * (page - len(hdr) - len(cmds)) + linkedit_data
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = root / 'IOAcceleratorFamily2.kext'
+            exe = bundle / 'Contents/MacOS/IOAcceleratorFamily2'
+            exe.parent.mkdir(parents=True)
+            exe.write_bytes(macho)
+            exe.chmod(0o755)
+            (bundle / 'Contents/Info.plist').write_bytes(plistlib.dumps({
+                'CFBundleIdentifier': 'com.apple.iokit.IOAcceleratorFamily2',
+                'CFBundleExecutable': 'IOAcceleratorFamily2',
+                'CFBundlePackageType': 'KEXT',
+                'CFBundleVersion': '378.26',
+            }))
+            # Sign first so LC_CODE_SIGNATURE stripping is also exercised
+            subprocess.run(['/usr/bin/codesign', '-f', '-s', '-', '-i', 'com.apple.iokit.IOAcceleratorFamily2', str(bundle)], check=True)
+            status1 = INSTALL['rebind_kext_symbol'](bundle, 'Contents/MacOS/IOAcceleratorFamily2', old_sym, new_sym, owner=OWNER)
+            self.assertEqual('rebound', status1)
+            nm_out = subprocess.check_output(['/usr/bin/nm', '-u', str(exe)], text=True)
+            self.assertIn(new_sym, nm_out)
+            self.assertNotIn(old_sym, nm_out)
+            subprocess.run(['/usr/bin/codesign', '--verify', '--strict', str(bundle)], check=True)
+            status2 = INSTALL['rebind_kext_symbol'](bundle, 'Contents/MacOS/IOAcceleratorFamily2', old_sym, new_sym, owner=OWNER)
+            self.assertEqual('already-rebound', status2)
 
 
 if __name__ == '__main__':
