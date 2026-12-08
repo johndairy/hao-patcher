@@ -1,5 +1,5 @@
 {
- "revision": 95,
+ "revision": 96,
  "pack": "base",
  "stage": "oclp-hook",
  "inputs": [
@@ -173,5 +173,22 @@
    }
   }
  ],
- "requires": {"os": ["26A428", "26B131"], "donor": ["25G332", "25G342"], "cpu": ["ssse3", "sse4.1", "sse4.2", "popcnt"], "gpu": "any", "firmware": "any"}
+ "requires": {
+  "os": [
+   "26A428",
+   "26B131"
+  ],
+  "donor": [
+   "25G332",
+   "25G342"
+  ],
+  "cpu": [
+   "ssse3",
+   "sse4.1",
+   "sse4.2",
+   "popcnt"
+  ],
+  "gpu": "any",
+  "firmware": "any"
+ }
 }

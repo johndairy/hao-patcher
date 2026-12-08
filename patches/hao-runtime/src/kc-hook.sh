@@ -3,4 +3,4 @@
 # every arm64-only 27.0 executable an x86_64 slice that runs it through hao.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
-"$OCLP_PYTHON" -I "$H/inputs/hao_runtime/hao-install.py" "$1" "$H/inputs/hao_runtime"
+"$OCLP_PYTHON" -I "$H/run-hao-install.py" "$H/inputs/hao_runtime/hao-install.py" "$1" "$H/inputs/hao_runtime"

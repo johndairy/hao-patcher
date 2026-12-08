@@ -191,5 +191,56 @@ class RealInstall(unittest.TestCase):
                     self.assertEqual(sha((scratch/entry['path']).read_bytes()), entry['result_sha256'], entry['path'])
 
 
+
+class NativeBoundSkip(unittest.TestCase):
+    def _load_wrapper(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('run_hao_install', PATCH/'src/run-hao-install.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _fake_mod(self, system, cpu_map, stub_map=None):
+        import types
+        stub_map = stub_map or {}
+        fake = types.SimpleNamespace()
+        fake.hao_fat = types.SimpleNamespace(
+            CPU_X86_64=0x01000007,
+            has_cpu=lambda data, cpu: cpu_map.get(data, False),
+        )
+        fake.open_target = lambda s, rel, write: open(Path(s)/rel, 'rb') if (Path(s)/rel).is_file() else None
+        fake.stub_binding = lambda data: stub_map.get(data, None)
+        fake.check_bound = lambda s, e, stub: 'bound Info.plist differs from the one the stub binds'
+        return fake
+
+    def test_native_x86_64_replacement_skips_bound_error(self):
+        wrap = self._load_wrapper()
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/'System/Applications/Photo Booth.app/Contents/MacOS/Photo Booth'
+            p.parent.mkdir(parents=True)
+            p.write_bytes(b'native-x86-64-binary')
+            fake = wrap.patch_module(self._fake_mod(tmp, {b'native-x86-64-binary': True}))
+            entry = {'path': 'System/Applications/Photo Booth.app/Contents/MacOS/Photo Booth',
+                     'source_sha256': '0'*64, 'result_sha256': '1'*64}
+            self.assertIsNone(fake.check_bound(tmp, entry, b'stub'))
+
+    def test_arm64_only_or_translate_or_old_stub_still_fails_bound_check(self):
+        wrap = self._load_wrapper()
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/'System/Applications/App.app/Contents/MacOS/App'
+            p.parent.mkdir(parents=True)
+            # 1) ARM64-only binary with modified Info.plist -> still fails
+            p.write_bytes(b'arm64-only')
+            fake = wrap.patch_module(self._fake_mod(tmp, {b'arm64-only': False, b'native': True}, {b'oldstub': ''}))
+            entry = {'path': 'System/Applications/App.app/Contents/MacOS/App',
+                     'source_sha256': '0'*64, 'result_sha256': '1'*64}
+            self.assertIsNotNone(fake.check_bound(tmp, entry, b'stub'))
+            # 2) mode == translate -> still fails even if x86_64 slice exists
+            p.write_bytes(b'native')
+            self.assertIsNotNone(fake.check_bound(tmp, dict(entry, mode='translate'), b'stub'))
+            # 3) Existing hao stub -> still fails
+            p.write_bytes(b'oldstub')
+            self.assertIsNotNone(fake.check_bound(tmp, entry, b'stub'))
+
 if __name__ == '__main__':
     unittest.main()
