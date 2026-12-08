@@ -14,9 +14,6 @@
   "patches": {
     "Non-Metal Common": {
       "Overwrite System Volume": {
-        "/System/Library/Extensions": {
-          "IOSurface.kext": "10.14.6"
-        },
         "/System/Applications": {
           "Photo Booth.app": "11.7.9"
         },
@@ -189,13 +186,6 @@
     }
   },
   "entries": [
-    {
-      "patch": "Non-Metal Common",
-      "operation": "Overwrite System Volume",
-      "destination": "/System/Library/Extensions/IOSurface.kext",
-      "source_version": "10.14.6",
-      "support_package_relative_path": "10.14.6/System/Library/Extensions/IOSurface.kext"
-    },
     {
       "patch": "Non-Metal Common",
       "operation": "Overwrite System Volume",
