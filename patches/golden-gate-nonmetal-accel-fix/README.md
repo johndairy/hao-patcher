@@ -17,4 +17,5 @@ NEEDS VALIDATION: Not yet validated through a full image pipeline build; verifie
 
 ## Revisions
 
+- r2 2026-12-06 Use `copy_function=shutil.copyfile` in `src/install_kext.py` so copying `NonMetalAccelFix.kext` onto FAT32 EFI partitions in Recovery does not fail on POSIX metadata/xattrs.
 - r1 — initial sanitized NonMetalAccelFix v1.0.8 Lilu plugin recipe for non-Metal GPUs on 26B131.

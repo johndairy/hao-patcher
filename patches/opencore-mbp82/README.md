@@ -18,4 +18,5 @@ NEEDS VALIDATION: Not yet validated through a full image pipeline build; verifie
 
 ## Revisions
 
+- r2 2026-12-06 Replace nonexistent `com.apple.kext.AMDRadeonX3000` with `com.apple.kext.AMDLegacyFramebuffer` in `src/early-kexts.txt` to match the staged OCLP 10.13.6 TS2 TeraScale 2 kext set.
 - r1 — initial MacBookPro8,2 OpenCore early-kext and kernel-patch recipe for 26B131.

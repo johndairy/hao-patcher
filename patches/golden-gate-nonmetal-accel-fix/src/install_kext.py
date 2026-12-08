@@ -10,7 +10,7 @@ def apply(esp: Path, kext_src: Path) -> None:
     dst = kexts_dir / "NonMetalAccelFix.kext"
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(kext_src, dst)
+    shutil.copytree(kext_src, dst, copy_function=shutil.copyfile)
 
     cfg_path = esp / "EFI/OC/config.plist"
     cfg = plistlib.loads(cfg_path.read_bytes())
