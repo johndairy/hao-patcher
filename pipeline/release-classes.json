@@ -713,27 +713,32 @@
    "reason": "NonMetalAccelFix.kext v1.0.8 Lilu plugin compiled from patches/golden-gate-nonmetal-accel-fix/build",
    "include": [
     "NonMetalAccelFix.kext"
-   ]
+   ],
+   "publish": "tar"
   },
   "nonmetal_skylight": {
    "class": "ours",
    "producer": "patches/golden-gate-nonmetal-skylight/build/make",
-   "reason": "x86_64 SkyLight compatibility wrapper compiled from patches/golden-gate-nonmetal-skylight/build"
+   "reason": "x86_64 SkyLight compatibility wrapper compiled from patches/golden-gate-nonmetal-skylight/build",
+   "publish": "file"
   },
   "nonmetal_quartzcore": {
    "class": "ours",
    "producer": "patches/golden-gate-nonmetal-quartzcore/build/make",
-   "reason": "x86_64 QuartzCore compatibility wrapper compiled from patches/golden-gate-nonmetal-quartzcore/build"
+   "reason": "x86_64 QuartzCore compatibility wrapper compiled from patches/golden-gate-nonmetal-quartzcore/build",
+   "publish": "file"
   },
   "nonmetal_hello_fix": {
    "class": "ours",
    "producer": "patches/golden-gate-nonmetal-quartzcore/build/make-hello-fix",
-   "reason": "x86_64 CoreGraphics SASCursiveTextPath fallback for Language Chooser and Setup Assistant compiled from patches/golden-gate-nonmetal-quartzcore/build"
+   "reason": "x86_64 CoreGraphics SASCursiveTextPath fallback for Language Chooser and Setup Assistant compiled from patches/golden-gate-nonmetal-quartzcore/build",
+   "publish": "file"
   },
   "bk_touch_stub": {
    "class": "ours",
    "producer": "patches/golden-gate-bk-touch-stub/build/make",
-   "reason": "x86_64 BKTouchDeliveryObservation stub compiled from patches/golden-gate-bk-touch-stub/build"
+   "reason": "x86_64 BKTouchDeliveryObservation stub compiled from patches/golden-gate-bk-touch-stub/build",
+   "publish": "file"
   }
  }
 }
