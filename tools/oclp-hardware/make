@@ -41,6 +41,11 @@ def build(psp_root, psp_archive, rsr_repair, output, profile_path=HERE/'profiles
     if archive_sha != profile['psp_sha256']:
         raise ValueError('PSP archive differs from the hardware profile input')
     output = Path(output); output.mkdir(parents=True, exist_ok=False)
+    excludes = {}
+    for entry in profile['entries']:
+        rel = entry.get('support_package_relative_path')
+        if rel and entry.get('exclude_paths'):
+            excludes.setdefault(rel, set()).update(entry['exclude_paths'])
     selected = sorted({entry['support_package_relative_path'] for entry in profile['entries'] if entry.get('support_package_relative_path')})
     for relative in selected:
         source = Path(psp_root)/relative
@@ -49,6 +54,12 @@ def build(psp_root, psp_archive, rsr_repair, output, profile_path=HERE/'profiles
         destination = output/'payload'/relative
         destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
         subprocess.run(['ditto', str(source), str(destination)], check=True)
+        for rel_ex in sorted(excludes.get(relative, ())):
+            ex_path = destination / rel_ex
+            if ex_path.is_symlink() or ex_path.is_file():
+                ex_path.unlink()
+            elif ex_path.is_dir():
+                shutil.rmtree(ex_path)
     subprocess.run(['ditto', str(rsr_repair), str(output/'payload/RSRRepair')], check=True)
     (output/'install-map.json').write_text(json.dumps(profile, indent=2)+'\n')
     tools = output/'install-tools'; tools.mkdir(mode=0o755)

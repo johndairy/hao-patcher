@@ -1,3 +1,3 @@
 # OCLP hardware overlay for MacBookPro8,2 made by tools/oclp-hardware (--profile profiles/mbp82.json).
 # hash: without build.json  # build records and intermediates: a remake of the same payload matches
-a57bcb2dc279702eeed0948d14900455196e18a71623e176ede476c9c9159cd7 store/artifacts/oclp-hardware-mbp82
+a79e8817c08eea43a1746604e937b4044f0805445e9f99b5a5424a40e7fcfdb8 store/artifacts/oclp-hardware-mbp82

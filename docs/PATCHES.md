@@ -252,7 +252,7 @@ Revision r15, status product. [Recipe](../patches/golden-gate-live-text-shared/R
 
 ## golden-gate-mbp82-gpuswitch
 
-Revision r1, status product. [Recipe](../patches/golden-gate-mbp82-gpuswitch/README.md)
+Revision r2, status experiment. [Recipe](../patches/golden-gate-mbp82-gpuswitch/README.md)
 
 - `Library/LaunchDaemons/local.hao.mbp82-gpuswitch.plist`: whole file from hao. Launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 0 once on MacBookPro8,2, then leaves /private/var/db/.hao-mbp82-gpuswitch.
 
@@ -335,9 +335,12 @@ Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/
 
 ## golden-gate-nonmetal-menubar
 
-Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/README.md)
 
 - `Library/Preferences/FeatureFlags/Domain/MenuBar.plist`: whole file from hao. Feature-flag plist (root 644, Data volume): sets MenuBarQFA.Enabled = false for non-Metal WindowServer menu bar compatibility.
+- `Library/Preferences/com.apple.universalaccess.plist`: whole file from hao. Accessibility plist (root 644, Data volume): sets reduceTransparency=true and reduceMotion=true for non-Metal compositor stability.
+- `private/var/root/Library/Preferences/com.apple.universalaccess.plist`: whole file from hao. Root accessibility plist (root 644, Data volume): sets reduceTransparency=true and reduceMotion=true for root/loginwindow UI.
+- `private/var/setup/Library/Preferences/com.apple.universalaccess.plist`: whole file from hao. _mbsetupuser accessibility plist (644, Data volume): sets reduceTransparency=true and reduceMotion=true for Setup Assistant.
 
 ## golden-gate-nonmetal-quartzcore
 

@@ -13,4 +13,5 @@ NEEDS VALIDATION: Not yet validated through a full image pipeline build; verifie
 
 ## Revisions
 
+- r2 2026-12-12 Seed reduceTransparency=true and reduceMotion=true universalaccess preferences for System, root, and _mbsetupuser.
 - r1 — initial MenuBarQFA feature-flag recipe for non-Metal graphics.

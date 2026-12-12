@@ -29,7 +29,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-launchd-warm | r7 | oclp-hook | product |  | x |  |  |  | ok (r6) | r7 2026-11-22 Validated r6 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-service | r8 | post | product |  | x |  |  |  | ok (r7) | r8 2026-11-19 Validated r7 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-shared | r15 | oclp-hook | product |  | x |  |  |  | **needs** | r15 2026-11-22 Row `live_text_framework` (26B131) is built with the release's pinned LLVM 15.0.7 Metal tools i |
-| golden-gate-mbp82-gpuswitch | r1 | post | product |  |  |  |  |  | **needs** | r1 — initial one-time integrated-GPU default daemon for MacBookPro8,2. |
+| golden-gate-mbp82-gpuswitch | r2 | post | experiment |  |  |  |  |  | **needs** | r2 2026-12-12 Mark experiment (excluded from default mbp82-26B131 product set) so pmset gpuswitch does not rac |
 | golden-gate-metal-argbuf | r12 | oclp-hook | product |  | x |  |  |  | ok | r12 2026-11-20 Row metal_argbuf from f60029d7: the wrapper reads constant pointers through the inline constant |
 | golden-gate-metal-framebuffer | r14 | oclp-hook | product |  | x | x |  |  | ok (r13) | r14 2026-11-19 Validated r13 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-metal-gva | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 2026-11-20 Current recipe format: kc-hook.sh, pack metal-3802-extras (opt-in), 26B131 requires; overlaps no |
@@ -39,7 +39,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-model-gates-mbp92 | r1 | oclp-hook | product |  | x |  |  |  | **needs** | r1 2026-11-17 New (GEN1): golden-gate-userspace's model-gates edit, declared for pack mbp92; the 9,2 and its n |
 | golden-gate-native-identities | r16 | oclp-hook | product |  | x | x |  |  | ok (r15) | r16 2026-11-22 Validated r15 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-nonmetal-accel-fix | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-06 Use `copy_function=shutil.copyfile` in `src/install_kext.py` so copying `NonMetalAccelFix.kext`  |
-| golden-gate-nonmetal-menubar | r1 | post | product |  |  |  |  |  | **needs** | r1 — initial MenuBarQFA feature-flag recipe for non-Metal graphics. |
+| golden-gate-nonmetal-menubar | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-12 Seed reduceTransparency=true and reduceMotion=true universalaccess preferences for System, root, |
 | golden-gate-nonmetal-quartzcore | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add Seatbelt-clean `libNonMetalHelloFix.dylib` (`NonMetalHelloFix.m`) inside `QuartzCore.framework/Versio |
 | golden-gate-nonmetal-skylight | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add WindowServer CompositorSW NULL-buffer blitter guard (0x57cd10, 7 slots) to `skylight_shim.c` to preve |
 | golden-gate-root-launchservices | r5 | post | experiment | boot-seeds |  |  |  |  | **needs** | r5 2026-11-17 A comment names the test laptop by role, not by model (GEN1, S15). Nothing it installs changes. |

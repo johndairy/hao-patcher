@@ -1,9 +1,9 @@
 {
- "revision": 1,
+ "revision": 2,
  "pack": "mbp82",
  "stage": "post",
  "inputs": [],
- "status": "product",
+ "status": "experiment",
  "validated": false,
  "files": [
   {

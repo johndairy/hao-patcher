@@ -72,8 +72,7 @@
           "IOSurface.framework": "10.14.6-25"
         },
         "/System/Library/PrivateFrameworks": {
-          "GPUSupport.framework": "10.14.3",
-          "FaceCore.framework": "13.5"
+          "GPUSupport.framework": "10.14.3"
         }
       }
     },
@@ -84,9 +83,7 @@
         }
       },
       "Merge System Volume": {
-        "/System/Library/Frameworks": {
-          "OpenCL.framework": "10.13.6"
-        },
+        "/System/Library/Frameworks": {},
         "/System/Library/PrivateFrameworks": {
           "GPUSupport.framework": "10.13.6",
           "IOAccelerator.framework": "10.13.6-25"
@@ -145,7 +142,8 @@
           "AMD6000Controller.kext": "10.13.6",
           "AMDRadeonVADriver.bundle": "10.13.6",
           "AMDRadeonVADriver2.bundle": "10.13.6",
-          "AMDRadeonX3000GLDriver.bundle": "10.13.6"
+          "AMDRadeonX3000GLDriver.bundle": "10.13.6",
+          "AMDRadeonX3000.kext": "10.13.6"
         }
       }
     },
@@ -393,7 +391,13 @@
       "operation": "Merge System Volume",
       "destination": "/System/Library/Frameworks/OpenGL.framework",
       "source_version": "10.14.3",
-      "support_package_relative_path": "10.14.3/System/Library/Frameworks/OpenGL.framework"
+      "support_package_relative_path": "10.14.3/System/Library/Frameworks/OpenGL.framework",
+      "exclude_paths": [
+        "Versions/A/Libraries/CVMCompiler",
+        "Versions/A/Libraries/CVMServer",
+        "Versions/A/Libraries/libGLVMPlugin.dylib",
+        "Versions/A/Libraries/libLLVMContainer.dylib"
+      ]
     },
     {
       "patch": "Non-Metal Common",
@@ -417,25 +421,11 @@
       "support_package_relative_path": "10.14.3/System/Library/PrivateFrameworks/GPUSupport.framework"
     },
     {
-      "patch": "Non-Metal Common",
-      "operation": "Merge System Volume",
-      "destination": "/System/Library/PrivateFrameworks/FaceCore.framework",
-      "source_version": "13.5",
-      "support_package_relative_path": "13.5/System/Library/PrivateFrameworks/FaceCore.framework"
-    },
-    {
       "patch": "Non-Metal IOAccelerator Common",
       "operation": "Overwrite System Volume",
       "destination": "/System/Library/Extensions/IOAcceleratorFamily2.kext",
       "source_version": "10.13.6",
       "support_package_relative_path": "10.13.6/System/Library/Extensions/IOAcceleratorFamily2.kext"
-    },
-    {
-      "patch": "Non-Metal IOAccelerator Common",
-      "operation": "Merge System Volume",
-      "destination": "/System/Library/Frameworks/OpenCL.framework",
-      "source_version": "10.13.6",
-      "support_package_relative_path": "10.13.6/System/Library/Frameworks/OpenCL.framework"
     },
     {
       "patch": "Non-Metal IOAccelerator Common",
@@ -599,6 +589,13 @@
       "destination": "/System/Library/Extensions/AMDRadeonVADriver2.bundle",
       "source_version": "10.13.6",
       "support_package_relative_path": "10.13.6/System/Library/Extensions/AMDRadeonVADriver2.bundle"
+    },
+    {
+      "patch": "AMD TeraScale 2",
+      "operation": "Overwrite System Volume",
+      "destination": "/System/Library/Extensions/AMDRadeonX3000.kext",
+      "source_version": "10.13.6",
+      "support_package_relative_path": "10.13.6/System/Library/Extensions/AMDRadeonX3000.kext"
     },
     {
       "patch": "AMD TeraScale 2",

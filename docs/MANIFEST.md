@@ -34,7 +34,7 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
 | golden-gate-launchd-warm | r7 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
 | golden-gate-live-text-service | r8 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
 | golden-gate-live-text-shared | r15 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | live_text_framework 626064cf framework (hao-patcher f479d6c7) |
-| golden-gate-mbp82-gpuswitch | r1 | product | post | yes | mbp82-26B131 | - |
+| golden-gate-mbp82-gpuswitch | r2 | experiment | post | yes | - | - |
 | golden-gate-metal-argbuf | r12 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | metal_argbuf 3b7d4032 metal-argbuf-26B131-20261120-f60029d7 (hao-patcher 29c79006) |
 | golden-gate-metal-framebuffer | r14 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate | metal_framebuffer 107a877d metal-framebuffer-26B131-20261117-be8c1574 (hao-patcher fe579412) |
 | golden-gate-metal-gva | r2 | product | oclp-hook | yes | - | - |
@@ -44,7 +44,7 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
 | golden-gate-model-gates-mbp92 | r1 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
 | golden-gate-native-identities | r16 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | golden_gate_userspace 060bd378 payload |
 | golden-gate-nonmetal-accel-fix | r2 | product | post | yes | mbp82-26B131 | nonmetal_accel_fix 84c49fc3 nonmetal-accel-fix-26B131 |
-| golden-gate-nonmetal-menubar | r1 | product | post | yes | mbp82-26B131 | - |
+| golden-gate-nonmetal-menubar | r2 | product | post | yes | mbp82-26B131 | - |
 | golden-gate-nonmetal-quartzcore | r2 | product | oclp-hook | yes | mbp82-26B131 | nonmetal_quartzcore 01c7ca71 QuartzCore; nonmetal_hello_fix 88545d5c libNonMetalHelloFix.dylib |
 | golden-gate-nonmetal-skylight | r2 | product | oclp-hook | yes | mbp82-26B131 | nonmetal_skylight 82c538b6 SkyLight |
 | golden-gate-root-launchservices | r5 | experiment | post | no: row root_launchservices_golden_gate | - | root_launchservices_golden_gate - root-launchservices-26B131-not-made-yet |
@@ -173,7 +173,7 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
   - `usr/lib/hao-live-text/libLiveTextPolicy.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/libhao_input_coherence.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/build.json`: from hao (row live_text_framework)
-- **golden-gate-mbp82-gpuswitch** r1
+- **golden-gate-mbp82-gpuswitch** r2
   - `Library/LaunchDaemons/local.hao.mbp82-gpuswitch.plist`: from hao
 - **golden-gate-metal-argbuf** r12
   - `System/Library/Extensions/AppleIntelHD4000GraphicsMTLDriver.bundle/Contents/MacOS/AppleIntelHD4000GraphicsMTLDriver`: edited (1 edit) from OCLP · AppleIntelHD4000GraphicsMTLDriver
@@ -208,8 +208,11 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
   - `usr/lib/hao/originals/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored`: from Apple
 - **golden-gate-nonmetal-accel-fix** r2
   - `EFI/OC/Kexts/NonMetalAccelFix.kext`/ (folder): from every file under it from hao (row nonmetal_accel_fix)
-- **golden-gate-nonmetal-menubar** r1
+- **golden-gate-nonmetal-menubar** r2
   - `Library/Preferences/FeatureFlags/Domain/MenuBar.plist`: from hao
+  - `Library/Preferences/com.apple.universalaccess.plist`: from hao
+  - `private/var/root/Library/Preferences/com.apple.universalaccess.plist`: from hao
+  - `private/var/setup/Library/Preferences/com.apple.universalaccess.plist`: from hao
 - **golden-gate-nonmetal-quartzcore** r2
   - `System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore`: from hao (row nonmetal_quartzcore)
   - `System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib`: from hao (row nonmetal_hello_fix)

@@ -20,6 +20,5 @@ golden-gate-icon-caches
 golden-gate-update-policy
 golden-gate-deep-sleep-off
 golden-gate-nonmetal-menubar
-golden-gate-mbp82-gpuswitch
 golden-gate-unsupported-daemons
 hao-command

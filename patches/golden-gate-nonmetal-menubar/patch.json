@@ -1,5 +1,5 @@
 {
- "revision": 1,
+ "revision": 2,
  "pack": "nonmetal-common",
  "stage": "post",
  "inputs": [],
@@ -11,6 +11,27 @@
    "origin": {
     "kind": "hao",
     "note": "feature-flag plist (root 644, Data volume): sets MenuBarQFA.Enabled = false for non-Metal WindowServer menu bar compatibility"
+   }
+  },
+  {
+   "path": "Library/Preferences/com.apple.universalaccess.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "accessibility plist (root 644, Data volume): sets reduceTransparency=true and reduceMotion=true for non-Metal compositor stability"
+   }
+  },
+  {
+   "path": "private/var/root/Library/Preferences/com.apple.universalaccess.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "root accessibility plist (root 644, Data volume): sets reduceTransparency=true and reduceMotion=true for root/loginwindow UI"
+   }
+  },
+  {
+   "path": "private/var/setup/Library/Preferences/com.apple.universalaccess.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "_mbsetupuser accessibility plist (644, Data volume): sets reduceTransparency=true and reduceMotion=true for Setup Assistant"
    }
   }
  ],

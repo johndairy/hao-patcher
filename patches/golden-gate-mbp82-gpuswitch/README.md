@@ -15,4 +15,5 @@ NEEDS VALIDATION: Not yet validated through a full image pipeline build; verifie
 
 ## Revisions
 
+- r2 2026-12-12 Mark experiment (excluded from default mbp82-26B131 product set) so pmset gpuswitch does not race displaypolicyd during first boot.
 - r1 — initial one-time integrated-GPU default daemon for MacBookPro8,2.
