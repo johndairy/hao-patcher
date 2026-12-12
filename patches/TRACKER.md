@@ -65,7 +65,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | metal-metalold | r4 | oclp-hook | unfinished |  |  |  |  |  | **needs** | r4 2026-11-17 `requires`: os 26B131, donor 25G342, gpu intel-ivb (the HD 4000), cpu and firmware any; replaces |
 | metalold-selectors | r10 | oclp-hook | product |  | x | x |  |  | ok | r10 2026-11-18 Row metalold_selectors hashes and publishes only libmetalold-selectors.dylib (`# hash: release- |
 | opencore-generic | r6 | post | experiment |  |  |  |  |  | **needs** | r6 2026-11-18 Test only: hao-opencore knows the generic config from the generic target's `platform_data` (`ope |
-| opencore-mbp82 | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-06 Replace nonexistent `com.apple.kext.AMDRadeonX3000` with `com.apple.kext.AMDLegacyFramebuffer` i |
+| opencore-mbp82 | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-11 Enable OpenCore graphical picker (ShowPicker=true, Timeout=5), Sandy Bridge quirks (DisableIoMap |
 | opencore-mbp92 | r6 | post | product |  | x | x |  |  | ok (r5) | r6 2026-11-19 Validated r5 on hardware (Validation). Nothing it installs changes. |
 | rec-audio | r5 | recovery | product |  |  |  | x |  | **needs** | r5 2026-11-17 Every path in apply.sh is quoted: an install runs recipe scripts from the installer volume, whos |
 | rec-bluetooth-input | r5 | recovery | product |  |  |  | x |  | **needs** | r5 2026-11-17 Every path in apply.sh is quoted: an install runs recipe scripts from the installer volume, whos |

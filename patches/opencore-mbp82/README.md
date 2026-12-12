@@ -18,5 +18,6 @@ NEEDS VALIDATION: Not yet validated through a full image pipeline build; verifie
 
 ## Revisions
 
+- r3 2026-12-11 Enable OpenCore graphical picker (ShowPicker=true, Timeout=5), Sandy Bridge quirks (DisableIoMapper, ReleaseUsbOwnership, DisableWatchDog), non-verbose boot-args (-crypt_force_avx, -no_compat_check, dart=0), brcmfx-country=US, and BRCM2070 HID proxy blocks in Bluetooth-Spoof.kext.
 - r2 2026-12-06 Replace nonexistent `com.apple.kext.AMDRadeonX3000` with `com.apple.kext.AMDLegacyFramebuffer` in `src/early-kexts.txt` to match the staged OCLP 10.13.6 TS2 TeraScale 2 kext set.
 - r1 — initial MacBookPro8,2 OpenCore early-kext and kernel-patch recipe for 26B131.
