@@ -733,7 +733,8 @@ def opencore_input(a, asm):
     if getattr(a, 'opencore', None):
         return Path(a.opencore).expanduser().resolve()
     try:
-        return lock_path(TOP / 'pipeline' / 'targets' / (asm['target'] + '.json'), 'esp')
+        p = lock_path(TOP / 'pipeline' / 'targets' / (asm['target'] + '.json'), 'esp')
+        return None if p.name == '-' else p
     except Stopped:
         return None
 
