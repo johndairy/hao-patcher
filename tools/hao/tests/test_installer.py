@@ -278,17 +278,20 @@ class GenericImageTest(unittest.TestCase):
     def test_this_unknown_mac_is_asked_and_stops_by_default(self):
         mini = dict(model='Macmini6,2', board=b'Mac-F65AE981FFA204ED\0')
         with TwoProfiles() as r:
-            c, out, _ = console(['2', '2', '1'])         # This Mac, yes the generic image, the first stick
+            rel = json.loads(r.path.read_text())
+            this_unproven = str(len(INST.proven_models(rel)) + len(INST.recorded_unproven_models(rel)) + 1)
+            this_proven = str(len(INST.proven_models(rel)) + 1)
+            c, out, _ = console([this_unproven, '2', '1']) # This Mac, yes the generic image, the first stick
             a = ns(release=str(r.path), cache=str(r.cache), unproven=True)     # a Mac: only with --unproven
             self.assertEqual(INST.create_installer(a, c, FakeMac(**mini)), 0)
             self.assertIn('This Mac (Macmini6,2) is not a model this release can install on', out.getvalue())
             self.assertEqual((a.image_profile, a.assembly, a.profile_data['model']),
                              ('generic', 'generic-26B131', 'Macmini6,2'))
-            c, _, _ = console(['2', ''])                 # This Mac, then Return: the default is to stop
+            c, _, _ = console([this_unproven, ''])       # This Mac, then Return: the default is to stop
             with self.assertRaises(CON.Stopped) as x:
                 INST.create_installer(ns(release=str(r.path), cache=str(r.cache), unproven=True), c, FakeMac(**mini))
             self.assertIn('not one this release can install on', x.exception.what)
-            c, out, _ = console(['2'])                   # without --unproven a Mac is not offered the generic image
+            c, out, _ = console([this_proven])             # without --unproven a Mac is not offered the generic image
             with self.assertRaises(CON.Stopped) as x:
                 INST.create_installer(ns(release=str(r.path), cache=str(r.cache)), c, FakeMac(**mini))
             self.assertNotIn('Make the generic image', out.getvalue())
@@ -468,11 +471,12 @@ class CreateInstallerTest(unittest.TestCase):
         self.assertEqual(writes(host), [])
 
     def test_bad_answers_ask_again(self):
+        n_mac = len(INST.proven_models(None)) + 3        # proven models + This Mac + profile + generic image
         c, out, asked = console(['x', '9', '1', '', '2', '1'])
         a = ns(dry_run=True)
         self.assertEqual(INST.create_installer(a, c, FakeMac()), 0)
         self.assertEqual(a.disk, 'disk4')
-        self.assertIn('Type a number from 1 to 4.', out.getvalue())   # 4: this checkout's generic image
+        self.assertIn('Type a number from 1 to %d.' % n_mac, out.getvalue())
         self.assertIn('Type a number from 1 to 1.', out.getvalue())
         self.assertIn('no release.json beside hao', out.getvalue())
 
@@ -649,7 +653,8 @@ class CreateInstallerTest(unittest.TestCase):
         self.assertIn('holds no installer yet', x.exception.untouched)
 
     def test_this_mac_and_profile_file(self):
-        c, out, _ = console(['2', '1'])                 # This Mac (detected), first stick
+        after_proven = str(len(INST.proven_models(None)) + 1)
+        c, out, _ = console([after_proven, '1'])        # This Mac (detected), first stick
         a = ns()
         self.assertEqual(INST.create_installer(a, c, FakeMac()), 0)
         self.assertEqual(a.profile_data['target'], 'mbp92')
@@ -658,13 +663,13 @@ class CreateInstallerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             prof = Path(d) / 'my mac.json'
             prof.write_text(json.dumps(DETECT.for_model('MacBookPro9,2')))
-            c, out, _ = console(['2', "'%s' " % prof, '1'])
+            c, out, _ = console([after_proven, "'%s' " % prof, '1'])
             a = ns()
             self.assertEqual(INST.create_installer(a, c, FakeMac(machine='arm64')), 0)
             self.assertNotIn('This Mac (', out.getvalue())
             self.assertEqual(a.profile, str(prof))
         # an Intel Mac this release has no target for: asked about the checkout's generic image, stops by default
-        c, _, _ = console(['2', ''])
+        c, _, _ = console([after_proven, ''])
         with self.assertRaises(CON.Stopped) as x:
             INST.create_installer(ns(), c, FakeMac(model='Macmini6,2', board=b'Mac-F65AE981FFA204ED\0'))
         self.assertIn('not one this release can install on', x.exception.what)
