@@ -1,0 +1,12 @@
+#!/bin/sh
+# Build the x86_64 CoreGraphics SASCursiveTextPath fallback for Language Chooser / Setup Assistant.
+#   build/make-hello-fix OUT_DYLIB
+set -eu
+OUT=${1:?output libNonMetalHelloFix.dylib path}
+SRC=$(cd "$(dirname "$0")" && pwd)/NonMetalHelloFix.m
+
+clang -O2 -dynamiclib -fobjc-arc -arch x86_64 -mmacosx-version-min=11.0 \
+  -install_name /System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib \
+  -framework Foundation -framework AppKit -framework QuartzCore -framework CoreGraphics -framework Metal \
+  "$SRC" -o "$OUT"
+codesign --force --sign - "$OUT"

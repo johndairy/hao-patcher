@@ -3,6 +3,9 @@
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#include <os/log.h>
+#include <stdatomic.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -252,6 +255,161 @@ static void ws_install_remote_region_hook(void) {
     *slot1 = (uintptr_t)&hook_remote_loc_primary;
     *slot2 = (uintptr_t)&hook_remote_loc_thn32;
     write_status("ok:patched", base, (uintptr_t)slot2, ca_ok);
+}
+
+
+/* WindowServer-only CompositorSW NULL-buffer blitter guard (prevents Fast User Switch SIGSEGV) */
+static const uint8_t kExpectedSkyLightOriginalUUID[16] = {
+    0x03, 0x8f, 0x2e, 0x24, 0x71, 0x02, 0x30, 0x2e,
+    0xb9, 0x0f, 0x0a, 0xa2, 0xcc, 0x34, 0x97, 0x17
+};
+
+enum {
+    SLO_BLIT_TABLE_OFF  = 0x57cd10,
+    SLO_BLIT_BYTE_OFF   = 0x174820,
+    SLO_BLIT_WORD_OFF   = 0x0860a1,
+    SLO_BLIT_FLOAT_OFF  = 0x1a036c,
+    LAYER_ENTRY_STRIDE  = 0x90,
+    LAYER_FMT_OFF       = 0x08,
+    LAYER_PIX_OFF       = 0x28,
+    LAYER_SCRATCH_OFF   = 0x48,
+    LAYER_FETCH_OFF     = 0x50,
+    LAYER_WARP_OFF      = 0x58,
+    DEST_PIX_OFF        = 0x30,
+};
+
+typedef bool (*fn_blit_prep_t)(const uint8_t *layers, size_t count, void *dest_info);
+
+static fn_blit_prep_t       g_orig_blit_byte  = NULL;
+static fn_blit_prep_t       g_orig_blit_word  = NULL;
+static fn_blit_prep_t       g_orig_blit_float = NULL;
+static atomic_uint_fast64_t g_sw_skip_count   = 0;
+static atomic_bool          g_sw_guard_ready  = false;
+
+static bool ws_has_invalid_sw_buffers(const uint8_t *layers, size_t count, const void *dest_info) {
+    if (dest_info == NULL) return true;
+    uint64_t dst_pix = *(const uint64_t *)((const uint8_t *)dest_info + DEST_PIX_OFF);
+    if (dst_pix < 0x1000ULL) return true;
+    if (count == 0) return false;
+    if (layers == NULL) return true;
+
+    for (size_t i = 0; i < count; i++) {
+        const uint8_t *e = layers + (i * LAYER_ENTRY_STRIDE);
+        uint64_t fmt = *(const uint64_t *)(e + LAYER_FMT_OFF);
+        if ((fmt & 0x0FULL) == 0) {
+            /* Solid-color layer: no pixel buffer required */
+            continue;
+        }
+        uint64_t pix     = *(const uint64_t *)(e + LAYER_PIX_OFF);
+        uint64_t scratch = *(const uint64_t *)(e + LAYER_SCRATCH_OFF);
+        uint64_t fetch   = *(const uint64_t *)(e + LAYER_FETCH_OFF);
+        uint64_t warp    = *(const uint64_t *)(e + LAYER_WARP_OFF);
+        if (pix < 0x1000ULL && scratch == 0 && fetch == 0 && warp == 0) {
+            uint64_t n = atomic_fetch_add(&g_sw_skip_count, 1) + 1;
+            if (n <= 10 || (n % 200) == 0) {
+                os_log_error(OS_LOG_DEFAULT,
+                    "[NonMetalSkyLight] Skipped CompositorSW tile with NULL bitmap buffer (skip=#%llu layer=%zu/%zu fmt=0x%llx)",
+                    (unsigned long long)n, i, count, (unsigned long long)fmt);
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool ws_guarded_blit_byte(const uint8_t *layers, size_t count, void *dest_info) {
+    if (ws_has_invalid_sw_buffers(layers, count, dest_info)) return true;
+    return g_orig_blit_byte(layers, count, dest_info);
+}
+
+static bool ws_guarded_blit_word(const uint8_t *layers, size_t count, void *dest_info) {
+    if (ws_has_invalid_sw_buffers(layers, count, dest_info)) return true;
+    return g_orig_blit_word(layers, count, dest_info);
+}
+
+static bool ws_guarded_blit_float(const uint8_t *layers, size_t count, void *dest_info) {
+    if (ws_has_invalid_sw_buffers(layers, count, dest_info)) return true;
+    return g_orig_blit_float(layers, count, dest_info);
+}
+
+static bool ws_match_slo_uuid(const struct mach_header_64 *mh) {
+    if (!mh || mh->magic != MH_MAGIC_64) return false;
+    const uint8_t *p = (const uint8_t *)(mh + 1);
+    for (uint32_t i = 0; i < mh->ncmds; i++) {
+        const struct load_command *lc = (const struct load_command *)p;
+        if (lc->cmdsize < sizeof(struct load_command)) break;
+        if (lc->cmd == LC_UUID && lc->cmdsize >= sizeof(struct uuid_command)) {
+            const struct uuid_command *uc = (const struct uuid_command *)lc;
+            return memcmp(uc->uuid, kExpectedSkyLightOriginalUUID, 16) == 0;
+        }
+        p += lc->cmdsize;
+    }
+    return false;
+}
+
+static void ws_try_patch_sw_blitter(const struct mach_header *mh, intptr_t slide) {
+    if (atomic_load(&g_sw_guard_ready)) return;
+    if (!ws_match_slo_uuid((const struct mach_header_64 *)mh)) return;
+
+    uintptr_t *table     = (uintptr_t *)((uintptr_t)slide + (uintptr_t)SLO_BLIT_TABLE_OFF);
+    uintptr_t  exp_byte  = (uintptr_t)slide + (uintptr_t)SLO_BLIT_BYTE_OFF;
+    uintptr_t  exp_word  = (uintptr_t)slide + (uintptr_t)SLO_BLIT_WORD_OFF;
+    uintptr_t  exp_float = (uintptr_t)slide + (uintptr_t)SLO_BLIT_FLOAT_OFF;
+
+    if (table[0] != exp_byte || table[2] != exp_byte ||
+        table[6] != exp_word || table[10] != exp_word || table[12] != exp_word ||
+        table[14] != exp_float || table[16] != exp_float) {
+        os_log_error(OS_LOG_DEFAULT, "[NonMetalSkyLight] CompositorSW blit table mismatch; skipping guard");
+        return;
+    }
+
+    bool expected = false;
+    if (!atomic_compare_exchange_strong(&g_sw_guard_ready, &expected, true)) return;
+
+    g_orig_blit_byte  = (fn_blit_prep_t)exp_byte;
+    g_orig_blit_word  = (fn_blit_prep_t)exp_word;
+    g_orig_blit_float = (fn_blit_prep_t)exp_float;
+
+    mach_vm_address_t page_start = ((mach_vm_address_t)(uintptr_t)table) & ~((mach_vm_address_t)vm_page_size - 1);
+    mach_vm_size_t page_len = (((mach_vm_address_t)(uintptr_t)(table + 18) - page_start) +
+                               (mach_vm_size_t)vm_page_size - 1) & ~((mach_vm_size_t)vm_page_size - 1);
+
+    kern_return_t kr = mach_vm_protect(mach_task_self(), page_start, page_len, FALSE,
+                                       VM_PROT_READ | VM_PROT_WRITE);
+    if (kr != KERN_SUCCESS) {
+        kr = mach_vm_protect(mach_task_self(), page_start, page_len, FALSE,
+                             VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY);
+    }
+    if (kr != KERN_SUCCESS) {
+        os_log_error(OS_LOG_DEFAULT, "[NonMetalSkyLight] CompositorSW mach_vm_protect RW failed: %d", kr);
+        atomic_store(&g_sw_guard_ready, false);
+        return;
+    }
+
+    table[0]  = (uintptr_t)&ws_guarded_blit_byte;
+    table[2]  = (uintptr_t)&ws_guarded_blit_byte;
+    table[6]  = (uintptr_t)&ws_guarded_blit_word;
+    table[10] = (uintptr_t)&ws_guarded_blit_word;
+    table[12] = (uintptr_t)&ws_guarded_blit_word;
+    table[14] = (uintptr_t)&ws_guarded_blit_float;
+    table[16] = (uintptr_t)&ws_guarded_blit_float;
+
+    (void)mach_vm_protect(mach_task_self(), page_start, page_len, FALSE, VM_PROT_READ);
+    os_log_info(OS_LOG_DEFAULT, "[NonMetalSkyLight] Installed CompositorSW NULL-buffer guard (7 slots)");
+}
+
+__attribute__((constructor))
+static void ws_install_compositor_sw_guard(void) {
+    const char *prog = getprogname();
+    if (getenv("NM_WSGUARD_FORCE") == NULL && (!prog || strcmp(prog, "WindowServer") != 0)) {
+        return;
+    }
+    _dyld_register_func_for_add_image(ws_try_patch_sw_blitter);
+    uint32_t count = _dyld_image_count();
+    for (uint32_t i = 0; i < count; i++) {
+        ws_try_patch_sw_blitter(_dyld_get_image_header(i), _dyld_get_image_vmaddr_slide(i));
+        if (atomic_load(&g_sw_guard_ready)) break;
+    }
 }
 
 /* Preserved stubs from original SkyLight shim */

@@ -1,5 +1,5 @@
 {
- "revision": 1,
+ "revision": 2,
  "pack": "nonmetal-common",
  "stage": "oclp-hook",
  "status": "product",
@@ -23,12 +23,21 @@
    "path": "System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
    "origin": {
     "kind": "hao",
-    "note": "built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods",
+    "note": "built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2, supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C methods, and lazily dlopens libNonMetalHelloFix.dylib in Language Chooser and Setup Assistant",
     "row": "nonmetal_quartzcore"
+   }
+  },
+  {
+   "path": "System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib",
+   "origin": {
+    "kind": "hao",
+    "note": "built from build/NonMetalHelloFix.m by build/make-hello-fix; CoreGraphics SASCursiveTextPath fallback for non-Metal Language Chooser and Setup Assistant, co-located in QuartzCore.framework/Versions/A to avoid Seatbelt denials",
+    "row": "nonmetal_hello_fix"
    }
   }
  ],
  "inputs": [
-  "nonmetal_quartzcore"
+  "nonmetal_quartzcore",
+  "nonmetal_hello_fix"
  ]
 }

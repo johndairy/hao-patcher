@@ -117,12 +117,12 @@ Revision r5, status product. [Recipe](../patches/golden-gate-av1-encoder-x86/REA
 
 ## golden-gate-bk-touch-stub
 
-Revision r1, status product. [Recipe](../patches/golden-gate-bk-touch-stub/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-bk-touch-stub/README.md)
 
-- `usr/lib/libbk_touch_stub.dylib`: whole file from hao. Built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer.
-- `usr/lib/dss_shim.dylib`: from hao (row display_state_shim); 1 edit, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
+- `usr/lib/libbk_touch_stub.dylib`: whole file from hao (row bk_touch_stub). Built from build/bk_touch_stub.m by build/make; provides BKTouchDeliveryObservation IPC stub inside WindowServer.
+- `usr/lib/windowserver_filter.dylib`: from hao (row windowserver_filter_shim); 1 edit, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
   1. `load-bk-touch-stub`: macho.add-dylib LC_LOAD_DYLIB /usr/lib/libbk_touch_stub.dylib.
-     WindowServer loads BKTouchDeliveryObservation IPC stub via dss_shim.dylib so macOS 27 ExtensionKit panes stay connected under Tahoe 26 WindowServer.
+     WindowServer loads BKTouchDeliveryObservation IPC stub via windowserver_filter.dylib (loaded by dss_shim.dylib) so macOS 27 ExtensionKit panes stay connected under Tahoe 26 WindowServer.
 
 ## golden-gate-corespotlight-compat
 
@@ -329,9 +329,9 @@ Revision r16, status product. [Recipe](../patches/golden-gate-native-identities/
 
 ## golden-gate-nonmetal-accel-fix
 
-Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/README.md)
 
-- `EFI/OC/Kexts/NonMetalAccelFix.kext`: whole file from every file under it from hao. Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist.
+- `EFI/OC/Kexts/NonMetalAccelFix.kext`: whole file from every file under it from hao (row nonmetal_accel_fix). Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist.
 
 ## golden-gate-nonmetal-menubar
 
@@ -341,13 +341,14 @@ Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/RE
 
 ## golden-gate-nonmetal-quartzcore
 
-Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-quartzcore/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-quartzcore/README.md)
 
-- `System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore`: whole file from hao. Built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2 and supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C compatibility methods.
+- `System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore`: whole file from hao (row nonmetal_quartzcore). Built from build/quartzcore_shim.c by build/make; re-exports Tahoe 26 QuartzCor2, supplies 13 macOS 27 C/constant exports plus 14 dynamic Obj-C methods, and lazily dlopens libNonMetalHelloFix.dylib in Language Chooser and Setup Assistant.
+- `System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib`: whole file from hao (row nonmetal_hello_fix). Built from build/NonMetalHelloFix.m by build/make-hello-fix; CoreGraphics SASCursiveTextPath fallback for non-Metal Language Chooser and Setup Assistant, co-located in QuartzCore.framework/Versions/A to avoid Seatbelt denials.
 
 ## golden-gate-nonmetal-skylight
 
-Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/README.md)
 
 - `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal`: from OCLP · Tahoe 26 SkyLightOriginal (non-Metal WindowServer graphics base); 3 edits, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
   1. `sls-input-button-state-zext`: matcher (resolved sites only), resolved for 1 input.
@@ -356,7 +357,7 @@ Revision r1, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/R
      Fix upper-byte garbage in SLSInputModKeyState return register.
   3. `cps-equal-process`: matcher (resolved sites only), resolved for 1 input.
      Fix _CPSEqualProcess return semantics under non-Metal Tahoe SkyLight.
-- `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight`: whole file from hao. Built from build/skylight_shim.c by build/make; re-exports OCLP SkyLght2 with 23 macOS 27 compatibility exports and WindowServer inverted-Y routing hook.
+- `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight`: whole file from hao (row nonmetal_skylight). Built from build/skylight_shim.c by build/make; re-exports OCLP SkyLght2 with 23 macOS 27 compatibility exports, WindowServer inverted-Y routing hook, and CompositorSW NULL-buffer blitter guard.
 
 ## golden-gate-root-launchservices
 
@@ -454,7 +455,7 @@ Revision r11, status product. [Recipe](../patches/golden-gate-user-template/READ
 
 ## golden-gate-userspace
 
-Revision r98, status product. [Recipe](../patches/golden-gate-userspace/README.md)
+Revision r99, status product. [Recipe](../patches/golden-gate-userspace/README.md)
 
 - `usr/lib/dss_shim.dylib`: whole file from hao (row display_state_shim). New file: the display-state shim (tools/display-state-shim), installed by the display installer helper; WindowServer loads it. Installed mode 0755, owner root:wheel.
 - `System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi`: whole file from hao (row corewifi_compat). The CoreWiFi compatibility library (src/corewifi), installed under the framework's own name in front of Tahoe's CoreWiFi from the native donors; it re-exports Tahoe's, kept as CoreWiFiTahoe.dylib. Installed mode 0755, owner root:wheel, flags restricted.

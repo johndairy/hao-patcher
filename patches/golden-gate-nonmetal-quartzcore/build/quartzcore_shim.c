@@ -2,6 +2,11 @@
 #include <objc/runtime.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <dlfcn.h>
+#include <mach-o/dyld.h>
+#include <os/log.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define EXPORT __attribute__((visibility("default")))
 
@@ -52,6 +57,40 @@ static void add_compat_method(const char *cls_name, const char *sel_name, IMP im
     class_addMethod(cls, sel, imp, types);
 }
 
+
+static bool qc_match_proc(const char *target_prog, const char *target_substr) {
+    const char *prog = getprogname();
+    if (prog && strcmp(prog, target_prog) == 0) {
+        return true;
+    }
+    char path[1024];
+    uint32_t size = (uint32_t)sizeof(path);
+    if (_NSGetExecutablePath(path, &size) == 0 && strstr(path, target_substr) != NULL) {
+        return true;
+    }
+    return false;
+}
+
+static void qc_maybe_load_hello_fix(void) {
+    if (getenv("NM_HELLO_FORCE") == NULL &&
+        !qc_match_proc("Language Chooser", "/Language Chooser") &&
+        !qc_match_proc("Setup Assistant", "/Setup Assistant")) {
+        return;
+    }
+    static const char *kHelloFixPath =
+        "/System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib";
+    void *h = dlopen(kHelloFixPath, RTLD_NOW | RTLD_LOCAL);
+    if (!h) {
+        const char *err = dlerror();
+        os_log_error(OS_LOG_DEFAULT,
+                     "[NonMetalQuartzCore] dlopen libNonMetalHelloFix.dylib failed: %{public}s",
+                     err ? err : "unknown");
+    } else {
+        os_log_info(OS_LOG_DEFAULT,
+                    "[NonMetalQuartzCore] Loaded libNonMetalHelloFix.dylib");
+    }
+}
+
 __attribute__((constructor))
 static void qc_install_compat_methods(void) {
     add_compat_method("CALayer", "setSystemEffectRoot:", (IMP)stub_void_bool, "v20@0:8B16");
@@ -72,4 +111,6 @@ static void qc_install_compat_methods(void) {
 
     add_compat_method("CASDFLayer", "experimentalCulling", (IMP)stub_char_no, "c16@0:8");
     add_compat_method("CASDFLayer", "setExperimentalCulling:", (IMP)stub_void_char, "v20@0:8c16");
+
+    qc_maybe_load_hello_fix();
 }

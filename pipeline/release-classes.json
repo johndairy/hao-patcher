@@ -725,6 +725,11 @@
    "producer": "patches/golden-gate-nonmetal-quartzcore/build/make",
    "reason": "x86_64 QuartzCore compatibility wrapper compiled from patches/golden-gate-nonmetal-quartzcore/build"
   },
+  "nonmetal_hello_fix": {
+   "class": "ours",
+   "producer": "patches/golden-gate-nonmetal-quartzcore/build/make-hello-fix",
+   "reason": "x86_64 CoreGraphics SASCursiveTextPath fallback for Language Chooser and Setup Assistant compiled from patches/golden-gate-nonmetal-quartzcore/build"
+  },
   "bk_touch_stub": {
    "class": "ours",
    "producer": "patches/golden-gate-bk-touch-stub/build/make",
