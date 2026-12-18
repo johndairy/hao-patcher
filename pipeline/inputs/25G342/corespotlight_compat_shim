@@ -1,2 +1,3 @@
 # CoreSpotlight compatibility dylib made by patches/golden-gate-corespotlight-compat/make.
-7f7f5fcc7a732a7bcc04401ce8adf8361f15d6d41c64ab7b078ccbdb8e509200 store/artifacts/corespotlight-compat-26A428-20261106-7f7f5fcc7a73/corespotlight_compat.dylib
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+d95d380dcbcfc9c8c4ef5676433a216fbaf99ac71d3c4d6875b68e4ddff20bfa store/artifacts/corespotlight-compat-local/corespotlight-compat-26A428-20261205-d95d380dcbcf/corespotlight_compat.dylib

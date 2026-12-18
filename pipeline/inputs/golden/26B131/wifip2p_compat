@@ -1,4 +1,5 @@
 # WiFiPeerToPeer compatibility dylib made by patches/golden-gate-userspace/src/wifip2p/make (r67; coverage- and method-checked on 26B131,
 # OCLP class methods checked against oclp-methods.txt): AWDLServiceDiscoveryManager add/removeAWDLDiscoveryClient succeed as no-ops
 # (mDNSResponder; Tahoe's makes no such call) and 10 Wi-Fi Aware/UI agent stand-ins.
-20822cf11958a422cc682177bb214410ccd196ad6973a92667d7a04833a7a9e6 store/artifacts/wifip2p-compat-26B131-20261113-20822cf11958/wifip2p_compat.dylib
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+06de2190c6530b7c055969d3a3a5c42d46cb8c7514554b55b407d5a7275d4c17 store/artifacts/wifip2p-compat-local/wifip2p_compat.dylib

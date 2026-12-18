@@ -1,3 +1,4 @@
 # Builder-VM firmlink tool built from pipeline/unpack/pristine-tools by build-fl at 53815151 (signed with its entitlement).
 # Same code and data as the earlier store/inputs/pristine-tools/fl (3fa90beb...); only the UUID, the ld 27106.1 and SDK 27.2 stamps, libSystem's recorded current version and the ad hoc signature differ.
-b4fb876f0d60f5f63c274fa9115be1196575b0f5f1037fa94b23f53ca8f7140e store/artifacts/fl-53815151/fl
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+8c40ed1edb2d7adc5ecd3d23f25e1696100ae90b90f27cf78157aca5fd3277fd store/artifacts/fl-local/fl

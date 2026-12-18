@@ -1,2 +1,3 @@
 # IO80211 compatibility dylib made by patches/golden-gate-userspace/src/io80211/make (r44; coverage-checked on 26B131).
-c0558983229bde97959ad9053e995480dda2af36045e714070715c1116fe8bc1 store/artifacts/io80211-compat-26B131-20261111-c0558983229b/io80211_compat.dylib
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+260cabb9ed8e22286bdcbcb5acee49dd1a3e1ced5ad1eb98d32ad8e56cf6b107 store/artifacts/io80211-compat-local/io80211_compat.dylib

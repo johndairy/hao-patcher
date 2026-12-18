@@ -1,3 +1,4 @@
 # CoreWiFi compatibility dylib made by patches/golden-gate-userspace/src/corewifi/make (r50; environment, symbol and
 # method coverage checked on 26B131 against the Tahoe CoreWiFi of row tahoe_native_donors).
-ce944f715e31d8eec567f811c2b903be3bdb99b8a870bccb63b5a3b5b67c708b store/artifacts/corewifi-compat-26B131-20261111-ce944f715e31/corewifi_compat.dylib
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+9ba1cc660485d9470f41a61fb613564e5f4b005e815c819018c492501e1270bb store/artifacts/corewifi-compat-local/corewifi_compat.dylib

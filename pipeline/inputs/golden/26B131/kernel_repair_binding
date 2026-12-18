@@ -2,4 +2,5 @@
 # r44: profile of kernel-repairs-26B131-r44 (same inputs as r42); differs from r42 only in payload_files (the rebuilt
 # IntelCommpage executable and the repairs' build.json); abi_bindings and patch sites identical.
 # hash: release-files  (lock.py scope(): the published files plus the made-on-Mac ones, release-classes.json)
-8f87fb25bae662e55c64789a1410438ff84c105ec5e73eed68086f7e046c6c5d store/artifacts/kernel-binding-26B131-r44
+# local bootstrap build on local/mbp82-usb-bootstrap (do not PR)
+01c32343e81c7e94e6950250fa8dac89c2dcf2cae919fdca144356c81ae6709a store/artifacts/kernel-binding-26B131-r44

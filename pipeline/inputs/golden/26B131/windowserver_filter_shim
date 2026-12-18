@@ -1,2 +1,3 @@
 # WindowServer filter dylib made by patches/golden-gate-windowserver-filter/make (r5; profiles 26A428, 26B131).
-6cc11d3b15a93ef971448dd6bcfdecc23b3775d2573fc6a9d639cdf6e4653cf0 store/artifacts/windowserver-filter-26B131-20261111-6cc11d3b15a9/windowserver_filter.dylib
+# local bootstrap build on Intel Tahoe CLT (local/mbp82-usb-bootstrap only)
+4484485ee2977b3843be8fad1917d3f44c72be256ddbf43ff768cdd74d270746 store/artifacts/windowserver-filter-local/windowserver-filter-26B131-20261205-4484485ee297/windowserver_filter.dylib
