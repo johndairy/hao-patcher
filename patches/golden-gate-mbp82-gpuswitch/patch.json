@@ -1,6 +1,6 @@
 {
  "revision": 2,
- "pack": "mbp82",
+ "pack": "os-extras",
  "stage": "post",
  "inputs": [],
  "status": "experiment",

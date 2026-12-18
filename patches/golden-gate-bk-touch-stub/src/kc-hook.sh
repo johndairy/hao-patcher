@@ -25,7 +25,11 @@ fi
 
 IDENTIFIER=$(codesign -dv "$WSF" 2>&1 | sed -n 's/^Identifier=//p')
 "$PY" -I "$H/add_load_dylib.py" "$WSF" "$W/windowserver_filter.dylib" "$LIB"
-codesign -f -s - ${IDENTIFIER:+-i "$IDENTIFIER"} --preserve-metadata=entitlements,flags,runtime "$W/windowserver_filter.dylib"
+if [ -n "$IDENTIFIER" ]; then
+  codesign -f -s - -i "$IDENTIFIER" --preserve-metadata=entitlements,flags,runtime "$W/windowserver_filter.dylib"
+else
+  codesign -f -s - --preserve-metadata=entitlements,flags,runtime "$W/windowserver_filter.dylib"
+fi
 
 put() { chflags noschg,nouchg,norestricted "$3" 2>/dev/null || true; rm -f "$3"; install -o root -g wheel -m "$1" "$2" "$3"; chflags restricted "$3"; }
 install -d -m 755 "$S/usr/lib"
