@@ -497,10 +497,13 @@ def make_rows(a, c, release_path, cache, userspace_on, run=subprocess.call):
     c.item('the rows made on this Mac all check (pipeline/make-on-mac)', ok=True)
 
 
-def preflight(c, release, cache):
+def preflight(c, release, cache, kit=False):
     """hao doctor --for create-installer, before any question: a failed check stops with doctor's own exit code."""
-    failed = DOCTOR.show(c, DOCTOR_CHECKS('create-installer', FD.where(), release, cache, offline=False),
-                         'create-installer')
+    checks = DOCTOR_CHECKS('create-installer', FD.where(), release, cache, offline=False)
+    if kit:
+        checks = [dict(r, state='warn', detail=r['detail'] + ' (skipped: pre-staged --kit)')
+                  if r['name'] == 'xcode' and r['state'] == 'fail' else r for r in checks]
+    failed = DOCTOR.show(c, checks, 'create-installer')
     if failed:
         raise Stopped('%d check%s failed: %s' % (len(failed), '' if len(failed) == 1 else 's',
                                                  ', '.join(r['name'] for r in failed)),
@@ -519,7 +522,7 @@ def create_installer(a, c, host, acquire=None):
             raise no_release(release_path)
         show_plan(c, release, cache)
         return 0
-    preflight(c, release, cache)
+    preflight(c, release, cache, kit=bool(getattr(a, 'kit', None)))
     c.print('hao makes a USB installer for macOS 27 on an Intel Mac. It asks which Mac and which USB drive, then works on '
             'its own.', 'quiet')
     image = getattr(a, 'image', None)
