@@ -16,6 +16,7 @@ Lilu plugin (`NonMetalAccelFix.kext` v1.0.8) bridging Darwin 27 `IOSurface` / `I
 NEEDS VALIDATION: Not yet validated through a full image pipeline build; verified live on MacBookPro8,2 (26B131/25G342).
 
 ## Revisions
+- r3 2026-12-18 Add `AppleIntelHD3000Graphics` (`10.13.6`) Tahoe `IOSurface` `fMemoryDescriptor` (`+0x38 -> +0x30`) and `fPlaneCount` (`+0xb0 -> +0x98`) patches in `NonMetalAccelFix` v1.0.9 to prevent `dirtyTexture` / `pageoffDirtyTexture` kernel panics.
 
 - r2 2026-12-06 Use `copy_function=shutil.copyfile` in `src/install_kext.py` so copying `NonMetalAccelFix.kext` onto FAT32 EFI partitions in Recovery does not fail on POSIX metadata/xattrs.
 - r1 — initial sanitized NonMetalAccelFix v1.0.8 Lilu plugin recipe for non-Metal GPUs on 26B131.

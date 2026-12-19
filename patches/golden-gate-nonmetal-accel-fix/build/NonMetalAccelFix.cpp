@@ -55,6 +55,9 @@ static int sErrAmd1         = -1;
 static int sErrAmd2         = -1;
 static int sErrUpdLim       = -1;
 static int sErrSurfRel      = -1;
+static int sErrHdMemD1      = -1;
+static int sErrHdMemD2      = -1;
+static int sErrHdPlane1     = -1;
 
 static int sUnmappedRootHits = 0;
 static int sUnmappedSurfHits = 0;
@@ -92,9 +95,9 @@ static void publishStatus() {
   if (!IOService::getResourceService()) return;
   char buf[512];
   snprintf(buf, sizeof(buf),
-           "NonMetalAccelFix v1.0.8 rootVT=%d surfVT=%d setPurg=%d flushPC=%d copyVal=%d dispCast=%d "
+           "NonMetalAccelFix v1.0.9 rootVT=%d surfVT=%d setPurg=%d flushPC=%d copyVal=%d dispCast=%d "
            "rStart=%d sInit=%d ioaP1=%d ioaP2=%d ioaS1=%d ioaS2=%d ioaMD1=%d ioaMD2=%d "
-           "id1=%d id2=%d id3=%d dcc=%d amd1=%d amd2=%d updLim=%d surfRel=%d sysctlReg=%d "
+           "id1=%d id2=%d id3=%d dcc=%d amd1=%d amd2=%d hdMD1=%d hdMD2=%d hdP1=%d updLim=%d surfRel=%d sysctlReg=%d "
            "synth=%d unmapR=%d(0x%x) unmapS=%d(0x%x)",
            sRootVtableReady ? 1 : 0,
            sSurfVtableReady ? 1 : 0,
@@ -104,7 +107,7 @@ static void publishStatus() {
            sErrIoaShared1, sErrIoaShared2,
            sErrIoaMemD1, sErrIoaMemD2,
            sErrIoaSurfID1, sErrIoaSurfID2, sErrIoaSurfID3, sErrIoaCacheCtrl,
-           sErrAmd1, sErrAmd2, sErrUpdLim, sErrSurfRel,
+           sErrAmd1, sErrAmd2, sErrHdMemD1, sErrHdMemD2, sErrHdPlane1, sErrUpdLim, sErrSurfRel,
            sSysctlRegistered ? 1 : 0,
            sSynthPropsHits,
            sUnmappedRootHits, static_cast<unsigned>(sLastUnmappedRoot),
@@ -247,11 +250,15 @@ static const char *pathIOAccel2[] {
 static const char *pathAMD3000[] {
   "/System/Library/Extensions/AMDRadeonX3000.kext/Contents/MacOS/AMDRadeonX3000"
 };
+static const char *pathHD3000[] {
+  "/System/Library/Extensions/AppleIntelHD3000Graphics.kext/Contents/MacOS/AppleIntelHD3000Graphics"
+};
 
 enum KextIdx : size_t {
   kIdxIOSurface = 0,
   kIdxIOAccel2  = 1,
   kIdxAMD3000   = 2,
+  kIdxHD3000    = 3,
 };
 
 static KernelPatcher::KextInfo kextList[] {
@@ -261,11 +268,14 @@ static KernelPatcher::KextInfo kextList[] {
     {true}, {}, KernelPatcher::KextInfo::Unloaded },
   { "com.apple.kext.AMDRadeonX3000", pathAMD3000, arrsize(pathAMD3000),
     {true}, {}, KernelPatcher::KextInfo::Unloaded },
+  { "com.apple.driver.AppleIntelHD3000Graphics", pathHD3000, arrsize(pathHD3000),
+    {true}, {}, KernelPatcher::KextInfo::Unloaded },
 };
 
 static bool sPatchedIOSurface = false;
 static bool sPatchedIOAccel2  = false;
 static bool sPatchedAMD3000   = false;
+static bool sPatchedHD3000    = false;
 
 static mach_vm_address_t resolveOrLog(KernelPatcher &patcher, size_t idx, const char *sym) {
   patcher.clearError();
@@ -547,6 +557,52 @@ static void patchAMD3000(KernelPatcher &patcher, size_t) {
   publishStatus();
 }
 
+static void patchHD3000(KernelPatcher &patcher, size_t) {
+  if (sPatchedHD3000) return;
+
+  swapExistingGRoot("patchHD3000");
+
+  // Patch 1: IOSurface::fMemoryDescriptor (+0x38 -> +0x30) in IOIntelAccelerator::pageoffDirtyTexture+0x39
+  static const uint8_t findHdMemD1[] = {
+    0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x78, 0x38
+  };
+  static const uint8_t replHdMemD1[] = {
+    0x48, 0x8B, 0x40, 0x10, 0x48, 0x8B, 0x78, 0x30
+  };
+  KernelPatcher::LookupPatch h1 { &kextList[kIdxHD3000], findHdMemD1, replHdMemD1, sizeof(findHdMemD1), 1 };
+  patcher.clearError();
+  patcher.applyLookupPatch(&h1);
+  sErrHdMemD1 = static_cast<int>(patcher.getError());
+  patcher.clearError();
+
+  // Patch 2: IOSurface::fMemoryDescriptor (+0x38 -> +0x30) in IOGen575GraphicsClient::dirtyTexture+0x68
+  static const uint8_t findHdMemD2[] = {
+    0x49, 0x8B, 0x44, 0x24, 0x10, 0x48, 0x8B, 0x78, 0x38
+  };
+  static const uint8_t replHdMemD2[] = {
+    0x49, 0x8B, 0x44, 0x24, 0x10, 0x48, 0x8B, 0x78, 0x30
+  };
+  KernelPatcher::LookupPatch h2 { &kextList[kIdxHD3000], findHdMemD2, replHdMemD2, sizeof(findHdMemD2), 1 };
+  patcher.applyLookupPatch(&h2);
+  sErrHdMemD2 = static_cast<int>(patcher.getError());
+  patcher.clearError();
+
+  // Patch 3: IOSurface::fPlaneCount (+0xb0 -> +0x98) in Gen575Shared::initializeTexture+0x7a
+  static const uint8_t findHdPlane1[] = {
+    0x4C, 0x8B, 0x78, 0x10, 0x41, 0x8B, 0x87, 0xB0, 0x00, 0x00, 0x00
+  };
+  static const uint8_t replHdPlane1[] = {
+    0x4C, 0x8B, 0x78, 0x10, 0x41, 0x8B, 0x87, 0x98, 0x00, 0x00, 0x00
+  };
+  KernelPatcher::LookupPatch h3 { &kextList[kIdxHD3000], findHdPlane1, replHdPlane1, sizeof(findHdPlane1), 1 };
+  patcher.applyLookupPatch(&h3);
+  sErrHdPlane1 = static_cast<int>(patcher.getError());
+  patcher.clearError();
+
+  sPatchedHD3000 = true;
+  publishStatus();
+}
+
 static void onKextLoad(void *, KernelPatcher &patcher, size_t index, mach_vm_address_t, size_t) {
   if (kextList[kIdxIOSurface].loadIndex == index) {
     patchIOSurface(patcher, index);
@@ -554,6 +610,8 @@ static void onKextLoad(void *, KernelPatcher &patcher, size_t index, mach_vm_add
     patchIOAccel2(patcher, index);
   } else if (kextList[kIdxAMD3000].loadIndex == index) {
     patchAMD3000(patcher, index);
+  } else if (kextList[kIdxHD3000].loadIndex == index) {
+    patchHD3000(patcher, index);
   }
 }
 
@@ -571,7 +629,7 @@ PluginConfiguration ADDPR(config) {
   KernelVersion::Monterey,
   static_cast<KernelVersion>(30),
   []() {
-    IOLog("nonmetal-accel: NonMetalAccelFix v1.0.8 starting\n");
+    IOLog("nonmetal-accel: NonMetalAccelFix v1.0.9 starting\n");
     publishStatus();
     lilu.onKextLoadForce(kextList, arrsize(kextList), onKextLoad, nullptr);
   }

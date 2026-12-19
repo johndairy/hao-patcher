@@ -12,7 +12,7 @@ LILU_INC=$(dirname "$(find "$LILU_DIR" -name kern_api.hpp | head -n 1)")/..
 HOST_SDK=$(xcrun --show-sdk-path 2>/dev/null || echo /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk)
 
 KMOD_DIR=""
-for d in "$SDK_DIR/Library/x86_64" "$SDK_DIR/Library" "$SDK_DIR/usr/lib" "$HOST_SDK/usr/lib"; do
+for d in "$SDK_DIR/Library/universal" "$SDK_DIR/Library/x86_64" "$SDK_DIR/Library" "$SDK_DIR/usr/lib" "$HOST_SDK/usr/lib"; do
   if [ -f "$d/libkmodc++.a" ]; then
     KMOD_DIR="$d"
     break
@@ -26,7 +26,7 @@ trap 'rm -rf "$W"' EXIT
 INC_FLAGS="-I$LILU_INC -I$SDK_DIR/Headers -I$HOST_SDK/System/Library/Frameworks/Kernel.framework/Headers -I$HERE"
 [ -d "$SDK_DIR/Headers/bsd" ] && INC_FLAGS="$INC_FLAGS -I$SDK_DIR/Headers/bsd"
 
-COMMON_C="-arch x86_64 -mmacosx-version-min=10.14 -mkernel -Os -fno-builtin -fno-common -fno-stack-protector -mno-red-zone -mcmodel=kernel -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DAPPLE -DNeXT -DX86_64 -DDEBUG=0 -DPRODUCT_NAME=NonMetalAccelFix -DMODULE_VERSION=1.0.8"
+COMMON_C="-arch x86_64 -mmacosx-version-min=10.14 -mkernel -Os -fno-builtin -fno-common -fno-stack-protector -mno-red-zone -mcmodel=kernel -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DAPPLE -DNeXT -DX86_64 -DDEBUG=0 -DPRODUCT_NAME=NonMetalAccelFix -DMODULE_VERSION=1.0.9"
 
 # shellcheck disable=SC2086
 clang++ $COMMON_C -std=c++17 -fapple-kext -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -msoft-float   -I"$SDK_DIR/Headers" -I"$LILU_INC" -c "$PLUGIN_START" -o "$W/plugin_start.o"
@@ -47,8 +47,11 @@ plutil -lint "$OUT_KEXT/Contents/Info.plist" >/dev/null
 clang++ -arch x86_64 -mmacosx-version-min=10.14 -mkernel -nostdlib -Xlinker -kext   "$W/NonMetalAccelFix.o" "$W/plugin_start.o" "$W/kext_info.o" $KMOD_LIBS   -o "$OUT_KEXT/Contents/MacOS/NonMetalAccelFix"
 
 BIN="$OUT_KEXT/Contents/MacOS/NonMetalAccelFix"
-nm "$BIN" | grep -qE ' [A-TV-Za-tv-z] _NonMetalAccelFix_config$'
-nm "$BIN" | grep -qE ' T __start$'
-nm "$BIN" | grep -qE ' T __stop$'
-! nm -u "$BIN" | grep -qE 'NonMetalAccelFix|PRODUCT_NAME|__start$|__stop$|__cxa_guard|__stack_chk'
+nm "$BIN" | grep -qE ' [A-TV-Za-tv-z] _NonMetalAccelFix_?config$' || { echo "ERROR: missing Lilu config symbol" >&2; exit 1; }
+nm "$BIN" | grep -qE ' [Tt] __start$' || { echo "ERROR: missing __start symbol" >&2; exit 1; }
+nm "$BIN" | grep -qE ' [Tt] __stop$' || { echo "ERROR: missing __stop symbol" >&2; exit 1; }
+if nm -u "$BIN" | grep -E '(^|_)(NonMetalAccelFix|PRODUCT_NAME|_start$|_stop$|_cxa_guard|_stack_chk)' >&2; then
+  echo "ERROR: forbidden undefined symbol in $BIN" >&2
+  exit 1
+fi
 echo "Built $OUT_KEXT cleanly"

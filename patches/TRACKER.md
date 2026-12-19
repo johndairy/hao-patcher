@@ -38,7 +38,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-mobile-assets | r3 | post | product | caches |  |  |  |  | **needs** | r3 2026-11-19 Pack os-extras: dev profiles name it, release profiles leave it out (Apple-derived; returns when |
 | golden-gate-model-gates-mbp92 | r1 | oclp-hook | product |  | x |  |  |  | **needs** | r1 2026-11-17 New (GEN1): golden-gate-userspace's model-gates edit, declared for pack mbp92; the 9,2 and its n |
 | golden-gate-native-identities | r16 | oclp-hook | product |  | x | x |  |  | ok (r15) | r16 2026-11-22 Validated r15 on hardware (Validation). Nothing it installs changes. |
-| golden-gate-nonmetal-accel-fix | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-06 Use `copy_function=shutil.copyfile` in `src/install_kext.py` so copying `NonMetalAccelFix.kext`  |
+| golden-gate-nonmetal-accel-fix | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-18 Add `AppleIntelHD3000Graphics` (`10.13.6`) Tahoe `IOSurface` `fMemoryDescriptor` (`+0x38 -> +0x3 |
 | golden-gate-nonmetal-menubar | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-12 Seed reduceTransparency=true and reduceMotion=true universalaccess preferences for System, root, |
 | golden-gate-nonmetal-quartzcore | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add Seatbelt-clean `libNonMetalHelloFix.dylib` (`NonMetalHelloFix.m`) inside `QuartzCore.framework/Versio |
 | golden-gate-nonmetal-skylight | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add WindowServer CompositorSW NULL-buffer blitter guard (0x57cd10, 7 slots) to `skylight_shim.c` to preve |
