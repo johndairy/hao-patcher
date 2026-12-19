@@ -18,6 +18,7 @@ Compatibility layer over OCLP's non-Metal Tahoe 26 `SkyLight` stack (`SkyLight` 
 NEEDS VALIDATION: Not yet validated through a full image pipeline build; verified live on MacBookPro8,2 (26B131/25G342).
 
 ## Revisions
+- r3 2026-12-18 Add 180-second `GL9MSetup` (`SkyLght2`) late-attach watchdog and early `_CG9M_PatchDisplayAccelerator` hook in `WindowServer` so slow external USB boots do not drop into unaccelerated `CompositorSW` after 17 seconds.
 
 - r2 — add WindowServer CompositorSW NULL-buffer blitter guard (0x57cd10, 7 slots) to `skylight_shim.c` to prevent Fast User Switch SIGSEGV.
 - r1 — initial non-Metal SkyLight wrapper and SkyLightOriginal binary edits for 26B131.

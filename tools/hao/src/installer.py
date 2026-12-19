@@ -130,6 +130,77 @@ def recorded_unproven_models(release):
 GENERIC_LABEL = 'the generic image: software graphics, no GPU acceleration; a test baseline'
 
 
+
+
+def gpu_modes_for(a, profile=None):
+    """The target's exclusive gpu_modes spec (platform_data.gpu_modes) for PROFILE or A, or None on single-GPU Macs."""
+    target = (profile or {}).get('target')
+    if not target and getattr(a, 'profile_data', None):
+        target = a.profile_data.get('target')
+    if not target and getattr(a, 'model', None):
+        target, _ = DETECT.target_for_model(a.model)
+    if not target and getattr(a, 'profile', None) and not BUILD.image_profile(a):
+        try:
+            data = json.loads(Path(a.profile).expanduser().read_text())
+            target = data.get('target') or DETECT.target_for_model(data.get('model') or '')[0]
+        except (OSError, ValueError):
+            target = None
+    if not target:
+        return None
+    tfile = DETECT.TARGETS / (target + '.json')
+    if not tfile.is_file():
+        return None
+    try:
+        return (json.loads(tfile.read_text()).get('platform_data') or {}).get('gpu_modes')
+    except (OSError, ValueError):
+        return None
+
+
+def stick_gpu_default():
+    stick = os.environ.get('HAO_STICK')
+    if not stick:
+        return None
+    try:
+        return json.loads((Path(stick) / 'stick.json').read_text()).get('gpu_mode')
+    except (OSError, ValueError):
+        return None
+
+
+def ask_gpu_mode(a, c, profile=None):
+    """For dual-GPU Macs with platform_data.gpu_modes: resolve --gpu or ask interactively right at disk selection."""
+    modes = gpu_modes_for(a, profile=profile)
+    if not modes:
+        return None
+    choices_spec = modes.get('choices') or []
+    valid = {row['id']: row['label'] for row in choices_spec}
+    given = getattr(a, 'gpu', None)
+    if given:
+        if given not in valid:
+            raise Stopped('unknown --gpu mode %r (choose from: %s)' % (given, ', '.join(valid)))
+        return given
+    default_id = stick_gpu_default()
+    if default_id not in valid:
+        default_id = modes.get('default') if modes.get('default') in valid else choices_spec[0]['id']
+    default_num = next((i + 1 for i, r in enumerate(choices_spec) if r['id'] == default_id), 1)
+    if sys.stdin.isatty() and not getattr(a, 'confirm', None):
+        picked = choose(c, 'gpu', modes['question'], [(r['label'], r['id']) for r in choices_spec], default=default_num)
+        a.gpu = picked
+        return picked
+    a.gpu = default_id
+    return default_id
+
+
+def gpu_mode_label(a, profile=None):
+    modes = gpu_modes_for(a, profile=profile)
+    cur = getattr(a, 'gpu', None)
+    if not modes or not cur:
+        return None
+    for row in modes.get('choices') or []:
+        if row.get('id') == cur:
+            return row.get('label')
+    return cur
+
+
 def ask_mac(a, c, host, release):
     """Fill a.model, a.profile or a.profile_data from the first question, unless a flag answered it. a.profile may be
     an image profile name (the generic image)."""
@@ -560,6 +631,7 @@ def create_installer(a, c, host, acquire=None):
         info = dict(DeviceIdentifier='image', MediaName=str(image), TotalSize=a.image_size)
     else:
         info = ask_disk(a, c, host, minimum, a.sources)
+    ask_gpu_mode(a, c)
     disk = DISKS.normalize(a.disk) if not image else None
     c.print('', 'quiet')
     profile, path, asm, groups = BUILD.resolve(a, c, 'create-installer')
@@ -570,6 +642,8 @@ def create_installer(a, c, host, acquire=None):
     else:
         c.print('Drive  %s  external, big enough %s' % (DISKS.label(info), c.ok))
         c.event('disk', disk=disk, policy='external', size=info.get('TotalSize') or info.get('Size'))
+    if gpu_mode_label(a):
+        c.print('GPU    %s' % gpu_mode_label(a))
     BUILD.show_statement(c)                 # every run, before any confirmation (owner O-2)
     c.print(STICK.CUSTODY, 'quiet')
     if not a.dry_run and not image:

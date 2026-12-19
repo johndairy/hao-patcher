@@ -354,8 +354,13 @@
  },
  "platform_data": {
   "opencore_reasons": {
+   "device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)": "opencore-mbp82 (exclusive igpu mode): masks discrete AMD Radeon HD 6490M (GFX0) PCI class-code so dynamic muxing cannot occur",
    "device:PciRoot(0x0)/Pci(0x1b,0x0)": "OCLP: HDEF audio layout-id and AppleALC properties for MacBookPro8,2 (Cirrus Logic CS4206A)",
    "device:PciRoot(0x0)/Pci(0x1c,0x1)/Pci(0x0,0x0)": "opencore-mbp82: sets brcmfx-country=US for the MacBookPro8,2 Broadcom BCM4331 Wi-Fi card",
+   "device:PciRoot(0x0)/Pci(0x2,0x0)": "opencore-mbp82 (exclusive dgpu mode): masks integrated Intel HD 3000 (IGPU) PCI class-code so dynamic muxing cannot occur",
+   "kernel-block:com.apple.driver.AGDCBacklightControl": "opencore-mbp82 (exclusive igpu mode): prevents Darwin 27 AGDCBacklightControl from zeroing GMUX backlight when GFX0 is masked",
+   "kernel-block:com.apple.driver.AppleBacklight": "opencore-mbp82 (exclusive igpu mode): prevents AppleBacklight from overriding GMUX panel brightness on demuxed MacBookPro8,2 (matches OCLP gmux.py)",
+   "kernel-block:com.apple.driver.AppleMuxControl": "opencore-mbp82: disables AppleMuxControl in BootKC so dynamic GMUX switching cannot occur and BootROM gpu-power-prefs routing stays locked",
    "kernel-patch:SurPlus v1 - PART 1 of 2 - Patch read_erandom (inlined in _early_random)": "OCLP: SurPlus early_random race-condition fix for Sandy Bridge and older CPUs",
    "kernel-patch:SurPlus v1 - PART 2 of 2 - Patch register_and_init_prng": "OCLP: SurPlus PRNG initialization race-condition fix for Sandy Bridge and older CPUs",
    "kernel-patch:XNU _IOKernelAllocateWithPhysicalRestrict: Enforce <4GB single-page DMA without KMA_LOMEM": "opencore-mbp82: enforces sub-4 GB single-page DMA on Darwin 27 for Intel HD 3000 (Sandy Bridge)",
@@ -372,8 +377,12 @@
    "nvram-add:4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch=sbvmm": "OCLP RestrictEvents: enables VMM board-id compatibility patching on MacBookPro8,2",
    "nvram-add:7C436110-AB2A-4BBB-A880-FE41995C9F82:bluetoothExternalDongleFailed": "OCLP BlueToolFixup: clears external Bluetooth dongle failure flag for legacy BRCM2070 initialization",
    "nvram-add:7C436110-AB2A-4BBB-A880-FE41995C9F82:bluetoothInternalControllerInfo": "OCLP BlueToolFixup: initializes legacy internal BRCM2070 Bluetooth controller NVRAM state",
+   "nvram-add:7C436110-AB2A-4BBB-A880-FE41995C9F82:gpu-policy": "opencore-mbp82: aligns AppleMuxControl boot GPU policy with the selected exclusive GPU mode",
+   "nvram-add:FA4CE28D-B62F-4C99-9CC3-6815686E30F9:gpu-power-prefs": "opencore-mbp82: locks MacBookPro8,2 Apple EFI GMUX power-on routing to Intel HD 3000 (0x01000000) or AMD Radeon HD 6490M (0x00000000)",
    "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:bluetoothExternalDongleFailed": "OCLP BlueToolFixup: resets stale bluetoothExternalDongleFailed NVRAM value before Add",
    "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:bluetoothInternalControllerInfo": "OCLP BlueToolFixup: resets stale bluetoothInternalControllerInfo NVRAM value before Add",
+   "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:gpu-policy": "opencore-mbp82: clears prior gpu-policy NVRAM entry before applying the exclusive GPU mode",
+   "nvram-delete:FA4CE28D-B62F-4C99-9CC3-6815686E30F9:gpu-power-prefs": "opencore-mbp82: clears prior MacBookPro8,2 GMUX gpu-power-prefs NVRAM entry before applying the exclusive GPU mode",
    "uefi-quirk:ReleaseUsbOwnership": "opencore-mbp82: releases Apple firmware USB controller ownership so external USB boots do not stall on MacBookPro8,2"
   },
   "kext_provenance": {
@@ -443,6 +452,20 @@
   },
   "prespecialization_extra": [
    "nonmetal"
-  ]
+  ],
+  "gpu_modes": {
+   "default": "dgpu",
+   "question": "Which GPU should MacBookPro8,2 use exclusively?  (dynamic muxing is disabled)",
+   "choices": [
+    {
+     "id": "dgpu",
+     "label": "Dedicated GPU \u2014 AMD Radeon HD 6490M (proven scanout via GMUX; locked to dGPU on AC & Battery)"
+    },
+    {
+     "id": "igpu",
+     "label": "Integrated GPU \u2014 Intel HD Graphics 3000 (experimental Software DeMUX; internal display only)"
+    }
+   ]
+  }
  }
 }

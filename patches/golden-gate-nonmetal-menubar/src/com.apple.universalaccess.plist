@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>reduceMotion</key>
-	<true/>
+	<false/>
 	<key>reduceTransparency</key>
-	<true/>
+	<false/>
 </dict>
 </plist>

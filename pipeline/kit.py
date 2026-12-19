@@ -76,7 +76,7 @@ IDENTITY_KEYS = {'media', 'size', 'bus', 'path', 'partitions'}
 
 
 def render(kit_json, kit, local, disk=None, confirm_disk=None, disk_policy='internal', cryptex_cache=True,
-           disk_identity=None):
+           disk_identity=None, gpu_mode=None):
     """The assembler configuration for a kit at KIT assembling in LOCAL: the raw image LOCAL/target.img, or the
     whole DISK (CONFIRM_DISK must name it again; golden-image.py's DiskTarget runs the installer's disk checks under
     DISK_POLICY: internal for hao install, the Mac's own disk; external for hao build-disk, an external SSD).
@@ -99,6 +99,8 @@ def render(kit_json, kit, local, disk=None, confirm_disk=None, disk_policy='inte
     config = fill(kit_json['config'])
     if not cryptex_cache:
         config.pop('cryptex_cache', None)
+    if gpu_mode:
+        config.setdefault('environment', {})['HAO_GPU_MODE'] = gpu_mode
     if disk:
         if not confirm_disk:
             raise ValueError('a disk target needs --confirm-disk naming the same disk')
@@ -125,6 +127,7 @@ def main(argv=None):
     r.add_argument('--confirm-disk')
     r.add_argument('--external', action='store_true', help='the disk is an external SSD (hao build-disk)')
     r.add_argument('--disk-identity', type=Path, help='JSON: the identity of the disk the user confirmed (hao)')
+    r.add_argument('--gpu-mode', choices=('igpu', 'dgpu'), help='exclusive single-GPU mode for dual-GPU Macs')
     r.add_argument('--no-cryptex-cache', action='store_true',
                    help='do not reuse or store sealed cryptex images (nothing collects them afterwards)')
     p = sub.add_parser('python-dir', help='the kit folder with the CPython for MACHINE (default: this Mac)')
@@ -138,7 +141,7 @@ def main(argv=None):
         if a.disk_identity and not (isinstance(identity, dict) and set(identity) == IDENTITY_KEYS):
             raise ValueError('--disk-identity: not a disk identity (%s)' % ', '.join(sorted(IDENTITY_KEYS)))
         config = render(json.loads((a.kit / 'kit.json').read_text()), a.kit, a.local, a.disk, a.confirm_disk,
-                        'external' if a.external else 'internal', not a.no_cryptex_cache, identity)
+                        'external' if a.external else 'internal', not a.no_cryptex_cache, identity, a.gpu_mode)
     except ValueError as error:
         print('kit.py: ' + str(error), file=sys.stderr)
         return 2

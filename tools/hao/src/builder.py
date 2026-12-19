@@ -128,10 +128,12 @@ def assemble_onto(a, c, host, path, info, policy, run=subprocess.call):
     prior = resumed_work(a)
     # A kit staged here is collected afterwards (golden-run --collect-kit keeps its sealed cryptex images); a kit
     # named with --kit (hao install from the stick) is not, so storing them would only fill the stick.
-    cmd = ['sh', str(kit / 'assembly-source' / 'golden-assemble.sh'), str(kit), str(local)] + (
+    ga_sh = kit / 'assembly-source' / 'golden-assemble.sh'
+    gpu_arg = (['--gpu-mode', a.gpu] if getattr(a, 'gpu', None) and '--gpu-mode' in ga_sh.read_text(errors='ignore') else [])
+    cmd = ['sh', str(ga_sh), str(kit), str(local)] + (
            [] if record is not None else ['--no-cryptex-cache']) + ['--disk', name,
            '--confirm-disk', name] + (['--external'] if policy == 'external' else []) + (
-           ['--resume', str(prior)] if prior else [])
+           ['--resume', str(prior)] if prior else []) + gpu_arg
     no_one_else(kit, local, tree=[kit])
     if local.exists() and (not local.is_dir() or local.is_symlink() or any(local.iterdir())):
         # the assembler's own folder is new (its configuration and copies are made there as root, never over old files)
@@ -618,9 +620,13 @@ def build_image(a, c, run=subprocess.call, host=None):
 def build_disk(a, c, host, run=subprocess.call):
     profile, path, asm, groups = resolve(a, c, 'build-disk')
     info = gate(c, host, a, 'external', asm['size_bytes'])
+    import installer as _inst
+    _inst.ask_gpu_mode(a, c, profile)
     show_steps(c, 'build-disk', groups)
     c.print('')
     c.print('disk  %s  everything on it will be erased' % DISKS.label(info))
+    if _inst.gpu_mode_label(a, profile):
+        c.print('gpu   %s' % _inst.gpu_mode_label(a, profile))
     if a.dry_run:
         c.done('dry run: the disk passed every check; nothing was written')
         return 0
@@ -807,10 +813,11 @@ def install(a, c, host, run=subprocess.call):
     profile, path, asm, groups = resolve(a, c, 'install')
     if getattr(a, 'kit', None) and not getattr(a, 'sources', None):
         a.sources = [str(Path(a.kit).resolve())]       # never the disk the kit (the stick) is on
+    import installer
     if not a.disk:
-        import installer
         a.disk = installer.ask_internal_disk(a, c, host, asm['size_bytes'], getattr(a, 'sources', []))
     info = gate(c, host, a, 'internal', asm['size_bytes'])
+    installer.ask_gpu_mode(a, c, profile)
     prior = resumed_work(a)
     if prior:
         step = failed_step(prior)
@@ -821,6 +828,8 @@ def install(a, c, host, run=subprocess.call):
         c.print('Disk   %s  continues the install in %s at %s' % (DISKS.label(info), a.resume, step))
     else:
         c.print('Disk   %s  will be erased' % DISKS.label(info))
+    if installer.gpu_mode_label(a, profile):
+        c.print('GPU    %s' % installer.gpu_mode_label(a, profile))
     show_steps(c, 'install', groups)
     if a.dry_run:
         c.done('dry run: the disk passed every check; nothing was written')
@@ -906,7 +915,8 @@ def install_record(a, c, profile, path, asm, groups, disk, kit=None, now=None):
                 recipes=recipes, recipes_by_pack={k: list(v) for k, v in groups.items()},
                 kit=dict(kit_json_sha256=_sha256(kit_json)) if kit_json and kit_json.is_file() else None,
                 disk=disk, command='install' if getattr(a, 'kit', None) else 'build-disk',
-                manifests=str(MANIFESTS), unproven=list(getattr(a, 'unproven_reasons', None) or []))
+                manifests=str(MANIFESTS), unproven=list(getattr(a, 'unproven_reasons', None) or []),
+                **({'gpu_mode': a.gpu} if getattr(a, 'gpu', None) else {}))
 
 
 def data_volume(host, disk):

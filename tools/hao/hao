@@ -839,6 +839,8 @@ def builder_args(q, disk=True):
     if disk:
         q.add_argument('disk', nargs='?', help='the whole disk, /dev/diskN (asked when left out)')
         q.add_argument('--confirm', help='the typed confirmation, given ahead (scripts)')
+        q.add_argument('--gpu', choices=['igpu', 'dgpu'],
+                       help='dual-GPU Macs (e.g. MacBookPro8,2): lock exclusively to igpu or dgpu with muxing disabled')
     g = q.add_mutually_exclusive_group()
     g.add_argument('--model', help='the Mac model to build for, e.g. MacBookPro9,2 (a proven model)')
     g.add_argument('--profile', help='a profile file from hao detect, for a Mac that is not a proven model; or an '

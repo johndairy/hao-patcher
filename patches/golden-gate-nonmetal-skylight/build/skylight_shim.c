@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <dispatch/dispatch.h>
 
 #define EXPORT __attribute__((visibility("default")))
 
@@ -398,12 +399,156 @@ static void ws_try_patch_sw_blitter(const struct mach_header *mh, intptr_t slide
     os_log_info(OS_LOG_DEFAULT, "[NonMetalSkyLight] Installed CompositorSW NULL-buffer guard (7 slots)");
 }
 
+
+/* Late-attach watchdog for OCLP SkyLght2 (GL9MSetup) on slow external USB boots.
+ * SkyLght2's built-in _InstallAttempt stops after 15 retries (~17s), whereas USB 2.0
+ * boots can take 30-60s to load GPU kexts and initialize CompositorSW. */
+static const uint8_t kExpectedSkyLght2UUID[16] = {
+    0x4B, 0xC0, 0x4F, 0x8C, 0x19, 0x64, 0x38, 0xB0,
+    0x8B, 0x05, 0x4A, 0xD4, 0x0F, 0x92, 0x54, 0x88
+};
+
+enum {
+    SL2_OFF_RECORD_FOR_DEV    = 0x00000b70,
+    SL2_OFF_INSTALL_QC_FIXES  = 0x00000da0,
+    SL2_OFF_INSTALL_HOOK      = 0x00000f80,
+    SL2_OFF_REINITIALIZE      = 0x00001310,
+    SL2_OFF_PATCH_DISP_ACCEL  = 0x00004410,
+    SL2_OFF_PERM_FAILURE      = 0x00030560,
+    SL2_OFF_MGR_BUILT         = 0x00030561,
+    SL2_OFF_MGR_CONTEXT       = 0x00030570,
+    SL2_OFF_ENGAGED           = 0x00030578,
+    SL2_OFF_QC_CGL_READY      = 0x00030579,
+    SL2_OFF_SKYLIGHT_BASE     = 0x000305d0,
+    SL2_OFF_INSTALLED         = 0x00037a49,
+};
+
+typedef void (*fn_sl2_void_t)(void);
+typedef bool (*fn_sl2_bool_t)(void);
+typedef void (*fn_sl2_patch_disp_t)(const void *slo_base);
+
+static uintptr_t   g_sl2_base            = 0;
+static int         g_gl9m_poll_ticks     = 0;
+static bool        g_gl9m_disp_patched   = false;
+static atomic_bool g_gl9m_watchdog_start = false;
+
+static bool ws_match_uuid16(const struct mach_header_64 *mh, const uint8_t want[16]) {
+    if (!mh || mh->magic != MH_MAGIC_64) return false;
+    const uint8_t *p = (const uint8_t *)(mh + 1);
+    for (uint32_t i = 0; i < mh->ncmds; i++) {
+        const struct load_command *lc = (const struct load_command *)p;
+        if (lc->cmdsize < sizeof(struct load_command)) break;
+        if (lc->cmd == LC_UUID && lc->cmdsize >= sizeof(struct uuid_command)) {
+            const struct uuid_command *uc = (const struct uuid_command *)lc;
+            return memcmp(uc->uuid, want, 16) == 0;
+        }
+        p += lc->cmdsize;
+    }
+    return false;
+}
+
+static uintptr_t ws_find_skylght2_base(void) {
+    if (g_sl2_base != 0) return g_sl2_base;
+    uint32_t count = _dyld_image_count();
+    for (uint32_t i = 0; i < count; i++) {
+        const struct mach_header_64 *mh = (const struct mach_header_64 *)_dyld_get_image_header(i);
+        if (ws_match_uuid16(mh, kExpectedSkyLght2UUID)) {
+            uintptr_t cand = (uintptr_t)mh;
+            void *sym_rec  = dlsym(RTLD_DEFAULT, "OCLP_GL9M_RecordForDevice");
+            void *sym_rein = dlsym(RTLD_DEFAULT, "OCLP_GL9M_Reinitialize");
+            if ((uintptr_t)sym_rec == cand + SL2_OFF_RECORD_FOR_DEV &&
+                (uintptr_t)sym_rein == cand + SL2_OFF_REINITIALIZE) {
+                g_sl2_base = cand;
+                return cand;
+            }
+            os_log_error(OS_LOG_DEFAULT, "[NonMetalSkyLight] SkyLght2 export offset check failed; disabling GL9M watchdog");
+            return 0;
+        }
+    }
+    return 0;
+}
+
+static void ws_gl9m_poll_tick(void *ctx) {
+    (void)ctx;
+    g_gl9m_poll_ticks++;
+    uintptr_t base = ws_find_skylght2_base();
+    if (base == 0) {
+        if (g_gl9m_poll_ticks < 30) {
+            dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, 1000000000LL),
+                             dispatch_get_global_queue(0, 0), NULL, ws_gl9m_poll_tick);
+        }
+        return;
+    }
+
+    const void *slo_base = *(const void *volatile *)(base + SL2_OFF_SKYLIGHT_BASE);
+    if (slo_base != NULL && !g_gl9m_disp_patched) {
+        fn_sl2_patch_disp_t patch_disp = (fn_sl2_patch_disp_t)(base + SL2_OFF_PATCH_DISP_ACCEL);
+        patch_disp(slo_base);
+        g_gl9m_disp_patched = true;
+    }
+
+    uint8_t     perm_fail = *(volatile uint8_t *)(base + SL2_OFF_PERM_FAILURE);
+    uint8_t     installed = *(volatile uint8_t *)(base + SL2_OFF_INSTALLED);
+    uint8_t     engaged   = *(volatile uint8_t *)(base + SL2_OFF_ENGAGED);
+    uint8_t     qc_ready  = *(volatile uint8_t *)(base + SL2_OFF_QC_CGL_READY);
+    uint8_t     mgr_built = *(volatile uint8_t *)(base + SL2_OFF_MGR_BUILT);
+    const void *mgr_ctx   = *(const void *volatile *)(base + SL2_OFF_MGR_CONTEXT);
+
+    if (perm_fail) {
+        os_log_error(OS_LOG_DEFAULT,
+                     "[NonMetalSkyLight] GL9MSetup reported permanent failure at tick=%d (installed=%u engaged=%u)",
+                     g_gl9m_poll_ticks, installed, engaged);
+        return;
+    }
+
+    if (!installed) {
+        fn_sl2_void_t install_qc   = (fn_sl2_void_t)(base + SL2_OFF_INSTALL_QC_FIXES);
+        fn_sl2_bool_t install_hook = (fn_sl2_bool_t)(base + SL2_OFF_INSTALL_HOOK);
+        install_qc();
+        (void)install_hook();
+        installed = *(volatile uint8_t *)(base + SL2_OFF_INSTALLED);
+        engaged   = *(volatile uint8_t *)(base + SL2_OFF_ENGAGED);
+        qc_ready  = *(volatile uint8_t *)(base + SL2_OFF_QC_CGL_READY);
+        mgr_built = *(volatile uint8_t *)(base + SL2_OFF_MGR_BUILT);
+        mgr_ctx   = *(const void *volatile *)(base + SL2_OFF_MGR_CONTEXT);
+        if (installed) {
+            os_log_info(OS_LOG_DEFAULT,
+                        "[NonMetalSkyLight] GL9MSetup compositor hook installed at tick=%d (engaged=%u mgrBuilt=%u mgrCtx=%d)",
+                        g_gl9m_poll_ticks, engaged, mgr_built, mgr_ctx != NULL ? 1 : 0);
+        }
+    }
+
+    if (installed && engaged && mgr_ctx != NULL) {
+        os_log_info(OS_LOG_DEFAULT,
+                    "[NonMetalSkyLight] GL9MSetup active at tick=%d (installed=1 engaged=1 qcReady=%u mgrBuilt=%u mgrCtx=1)",
+                    g_gl9m_poll_ticks, qc_ready, mgr_built);
+        return;
+    }
+
+    if (g_gl9m_poll_ticks < 180) {
+        dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, 1000000000LL),
+                         dispatch_get_global_queue(0, 0), NULL, ws_gl9m_poll_tick);
+    } else {
+        os_log_error(OS_LOG_DEFAULT,
+                     "[NonMetalSkyLight] GL9MSetup watchdog timed out at 180s (installed=%u engaged=%u qcReady=%u mgrBuilt=%u mgrCtx=%d)",
+                     installed, engaged, qc_ready, mgr_built, mgr_ctx != NULL ? 1 : 0);
+    }
+}
+
+static void ws_start_gl9m_late_attach_watchdog(void) {
+    bool expected = false;
+    if (!atomic_compare_exchange_strong(&g_gl9m_watchdog_start, &expected, true)) return;
+    dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, 50000000LL),
+                     dispatch_get_global_queue(0, 0), NULL, ws_gl9m_poll_tick);
+}
+
 __attribute__((constructor))
 static void ws_install_compositor_sw_guard(void) {
     const char *prog = getprogname();
     if (getenv("NM_WSGUARD_FORCE") == NULL && (!prog || strcmp(prog, "WindowServer") != 0)) {
         return;
     }
+    ws_start_gl9m_late_attach_watchdog();
     _dyld_register_func_for_add_image(ws_try_patch_sw_blitter);
     uint32_t count = _dyld_image_count();
     for (uint32_t i = 0; i < count; i++) {

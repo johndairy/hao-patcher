@@ -23,6 +23,7 @@ while [ $# -gt 0 ]; do
         --owner) OWNER=$2; shift 2 ;;
         --disk) DISK=$2; shift 2 ;;
         --confirm-disk) CONFIRM=$2; shift 2 ;;
+        --gpu-mode) GPU_MODE=$2; shift 2 ;;
         --disk-identity) IDENTITY=$2; shift 2 ;;
         --external) EXTERNAL=--external; shift ;;
         --resume) RESUME=$2; shift 2 ;;
@@ -118,6 +119,7 @@ df -k "$W"
 set --
 [ -z "$DISK" ] || set -- --disk "$DISK" --confirm-disk "$CONFIRM" $EXTERNAL ${IDENTITY:+--disk-identity "$IDENTITY"}
 [ -z "$NOCACHE" ] || set -- "$@" $NOCACHE
+[ -z "${GPU_MODE:-}" ] || set -- "$@" --gpu-mode "$GPU_MODE"
 "$W/py/bin/python3.12" -I -B "$W/source/kit.py" render "$G" "$W" --out "$W/config.json" "$@" || exit $?
 set --
 [ -z "$RESUME" ] || set -- --resume "$RESUME"

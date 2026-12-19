@@ -39,9 +39,9 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-model-gates-mbp92 | r1 | oclp-hook | product |  | x |  |  |  | **needs** | r1 2026-11-17 New (GEN1): golden-gate-userspace's model-gates edit, declared for pack mbp92; the 9,2 and its n |
 | golden-gate-native-identities | r16 | oclp-hook | product |  | x | x |  |  | ok (r15) | r16 2026-11-22 Validated r15 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-nonmetal-accel-fix | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-18 Add `AppleIntelHD3000Graphics` (`10.13.6`) Tahoe `IOSurface` `fMemoryDescriptor` (`+0x38 -> +0x3 |
-| golden-gate-nonmetal-menubar | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-12 Seed reduceTransparency=true and reduceMotion=true universalaccess preferences for System, root, |
+| golden-gate-nonmetal-menubar | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-18 Set `reduceTransparency=false` and `reduceMotion=false` to match verified hardware-accelerated n |
 | golden-gate-nonmetal-quartzcore | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add Seatbelt-clean `libNonMetalHelloFix.dylib` (`NonMetalHelloFix.m`) inside `QuartzCore.framework/Versio |
-| golden-gate-nonmetal-skylight | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add WindowServer CompositorSW NULL-buffer blitter guard (0x57cd10, 7 slots) to `skylight_shim.c` to preve |
+| golden-gate-nonmetal-skylight | r3 | oclp-hook | product |  |  |  |  |  | **needs** | r3 2026-12-18 Add 180-second `GL9MSetup` (`SkyLght2`) late-attach watchdog and early `_CG9M_PatchDisplayAccele |
 | golden-gate-root-launchservices | r5 | post | experiment | boot-seeds |  |  |  |  | **needs** | r5 2026-11-17 A comment names the test laptop by role, not by model (GEN1, S15). Nothing it installs changes. |
 | golden-gate-shader-caches | r18 | post | product | caches | x |  |  |  | ok (r17) | r18 2026-11-22 Validated r17 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-shared-cache | r11 | oclp-hook | product |  |  |  |  |  | **needs** | r11 2026-11-19 The folded OS cryptex is copied into an image sized to what it holds before it is sealed |

@@ -1,6 +1,7 @@
 #!/bin/sh
 # golden-gate-nonmetal-skylight (kc-hook): stage OCLP's SkyLight as SkyLght2 if not yet renamed,
-# apply the 4 SkyLightOriginal binary edits, and install the macOS 27 SkyLight wrapper in front.
+# rewrite its internal QuartzCore target path to QuartzCor2, apply the 4 SkyLightOriginal binary
+# edits, and install the macOS 27 SkyLight wrapper in front.
 #   kc-hook.sh SYSTEM_MOUNT     env OCLP_PYTHON
 set -eu
 S=${1:?System mount}
@@ -16,7 +17,7 @@ SL_WRAP="$SL_DIR/SkyLght2"
 W=$(mktemp -d /private/var/tmp/nonmetal-skylight.XXXXXX)
 trap 'rm -rf "$W"' EXIT
 
-# 1. Stage OCLP's SkyLight wrapper as SkyLght2 using pure-Python LC_ID_DYLIB edit
+# 1. Stage OCLP's SkyLight wrapper as SkyLght2 and point _CG9M_ResolveQuartzCore at QuartzCor2
 if [ -f "$SL_WRAP" ]; then
   cp "$SL_WRAP" "$W/SkyLght2"
 else
@@ -25,8 +26,20 @@ else
   "$PY" -I "$H/set_install_name.py" "$W/SkyLght2" \
     /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight \
     /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLght2
-  codesign --force --sign - "$W/SkyLght2"
 fi
+"$PY" -I - "$W/SkyLght2" << 'PY_QC2'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+old = b"/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore\x00"
+new = b"/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCor2\x00"
+buf = p.read_bytes()
+if old in buf:
+    buf = buf.replace(old, new)
+    p.write_bytes(buf)
+assert new in buf and old not in buf, f"QuartzCor2 target string missing in {p}"
+PY_QC2
+codesign --force --sign - "$W/SkyLght2"
 
 # 2. Apply the 4 verified x86_64 edits to SkyLightOriginal
 EDITS="$H/skylight-original.json"

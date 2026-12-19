@@ -1,2 +1,2 @@
-# x86_64 SkyLight compatibility wrapper compiled from patches/golden-gate-nonmetal-skylight/build
-82c538b6ef6fc326caacf470a7725cdc32e584a915bc2df4c42ec3caabe436e5 store/artifacts/nonmetal-skylight-26B131/SkyLight
+# SkyLight x86_64 wrapper compiled from patches/golden-gate-nonmetal-skylight/build
+bb2978beb423adaa5ac28f20d3544f8078a327ca43e20010c3ba41ca8cbfab9b store/artifacts/nonmetal-skylight-26B131

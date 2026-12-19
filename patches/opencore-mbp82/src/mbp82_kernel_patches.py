@@ -1,11 +1,32 @@
-"""Idempotently configure MacBookPro8,2 Darwin 27 OpenCore kernel patches, quirks, boot-args, and Bluetooth HID blocks."""
+"""Idempotently configure MacBookPro8,2 Darwin 27 OpenCore patches, quirks, and exclusive iGPU/dGPU (no-mux) lock."""
+import os
 from pathlib import Path
 import plistlib
+import shutil
 import sys
 
 NV_APPLE_GUID = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+NV_MUX_GUID   = "FA4CE28D-B62F-4C99-9CC3-6815686E30F9"
 WIFI_PCI_PATH = "PciRoot(0x0)/Pci(0x1c,0x1)/Pci(0x0,0x0)"
+DGPU_PCI_PATH = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)"
+IGPU_PCI_PATH = "PciRoot(0x0)/Pci(0x2,0x0)"
 MBP82_BOOT_ARGS = ("-crypt_force_avx", "-no_compat_check", "dart=0")
+
+IGPU_BOOTKC_BLOCKS = ['com.apple.driver.AppleMuxControl', 'com.apple.driver.AGDCBacklightControl', 'com.apple.driver.AppleBacklight']
+DGPU_BOOTKC_BLOCKS = ["com.apple.driver.AppleMuxControl"]
+ALL_MANAGED_BLOCKS = set(IGPU_BOOTKC_BLOCKS) | set(DGPU_BOOTKC_BLOCKS) | {
+    "com.apple.kext.AMDRadeonX3000",
+    "com.apple.driver.AppleIntelHD3000Graphics",
+    "com.apple.driver.AppleIntelSNBGraphicsFB",
+}
+
+DISABLED_GPU_PROPS = {
+    "class-code": bytes.fromhex("FFFFFFFF"),
+    "device-id": bytes.fromhex("FFFF0000"),
+    "IOName": "Dortania Disabled Card",
+    "name": "Dortania Disabled Card",
+}
+DISABLED_GPU_DEL = ["class-code", "device-id", "IOName", "name"]
 
 MBP82_PATCHES = [
     {
@@ -66,6 +87,47 @@ BRCM2070_HID_BLOCKS = {
 }
 
 
+def remove_legacy_demux_artifacts(esp: Path, cfg: dict) -> None:
+    ssdt = esp / "EFI/OC/ACPI/SSDT-DGPU.aml"
+    if ssdt.exists():
+        ssdt.unlink()
+    wake = esp / "EFI/OC/Kexts/AMDGPUWakeHandler.kext"
+    if wake.exists():
+        shutil.rmtree(wake)
+    cfg.setdefault("ACPI", {})["Add"] = [
+        a for a in cfg.get("ACPI", {}).get("Add", []) if a.get("Path") != "SSDT-DGPU.aml"
+    ]
+    cfg.setdefault("ACPI", {})["Patch"] = [
+        p for p in cfg.get("ACPI", {}).get("Patch", []) if p.get("Comment") != "_INI to XINI"
+    ]
+    cfg.setdefault("Kernel", {})["Add"] = [
+        k for k in cfg.get("Kernel", {}).get("Add", []) if k.get("BundlePath") != "AMDGPUWakeHandler.kext"
+    ]
+
+
+def seed_power_management_plist(data_dir: Path | None, mode: str) -> None:
+    if not data_dir or not data_dir.is_dir():
+        return
+    gpu_sw_val = 0 if mode == "igpu" else 1
+    pm_data = {
+        "AC Power": {
+            "Disk Sleep Timer": 10, "Display Sleep Timer": 10, "Display Sleep Uses Dim": 1,
+            "GPUSwitch": gpu_sw_val, "System Sleep Timer": 0, "Wake On LAN": 1,
+        },
+        "Battery Power": {
+            "Disk Sleep Timer": 10, "Display Sleep Timer": 5, "Display Sleep Uses Dim": 1,
+            "GPUSwitch": gpu_sw_val, "ReduceBrightness": 1, "System Sleep Timer": 0, "Wake On LAN": 0,
+        },
+        "SystemPowerSettings": {"Update DarkWakeBG Setting": True},
+    }
+    for rel in ("Library/Preferences/com.apple.PowerManagement.plist",
+                "Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist"):
+        p = data_dir / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(plistlib.dumps(pm_data))
+        os.chmod(p, 0o644)
+
+
 def patch_bluetooth_spoof(esp: Path) -> None:
     bt_plist = esp / "EFI/OC/Kexts/Bluetooth-Spoof.kext/Contents/Info.plist"
     if not bt_plist.is_file():
@@ -75,14 +137,73 @@ def patch_bluetooth_spoof(esp: Path) -> None:
     for k, v in BRCM2070_HID_BLOCKS.items():
         personalities[k] = dict(v)
     bt_plist.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=True))
-    print("Patched Bluetooth-Spoof.kext with BRCM2070 HID proxy blocks")
 
 
-def apply(esp: Path) -> None:
+def apply_exclusive_gpu_mode(cfg: dict, esp: Path, mode: str) -> None:
+    if mode not in ("igpu", "dgpu"):
+        raise ValueError(f"Unsupported HAO_GPU_MODE={mode!r}; expected 'igpu' or 'dgpu'")
+
+    remove_legacy_demux_artifacts(esp, cfg)
+
+    nv_add_all = cfg.setdefault("NVRAM", {}).setdefault("Add", {})
+    nv_del_all = cfg.setdefault("NVRAM", {}).setdefault("Delete", {})
+    nv_mux_add = nv_add_all.setdefault(NV_MUX_GUID, {})
+    nv_mux_del = nv_del_all.setdefault(NV_MUX_GUID, [])
+    if "gpu-power-prefs" not in nv_mux_del:
+        nv_mux_del.append("gpu-power-prefs")
+
+    nv_app_add = nv_add_all.setdefault(NV_APPLE_GUID, {})
+    nv_app_del = nv_del_all.setdefault(NV_APPLE_GUID, [])
+    if "gpu-policy" not in nv_app_del:
+        nv_app_del.append("gpu-policy")
+
+    dp_add = cfg.setdefault("DeviceProperties", {}).setdefault("Add", {})
+    dp_del = cfg.setdefault("DeviceProperties", {}).setdefault("Delete", {})
+
+    blocks = [
+        b for b in cfg.setdefault("Kernel", {}).setdefault("Block", [])
+        if b.get("Identifier") not in ALL_MANAGED_BLOCKS
+    ]
+
+    if mode == "igpu":
+        nv_mux_add["gpu-power-prefs"] = b"\x01\x00\x00\x00"
+        nv_app_add["gpu-policy"] = b"\x00"
+        dp_add.pop(IGPU_PCI_PATH, None)
+        dp_del.pop(IGPU_PCI_PATH, None)
+        dp_add[DGPU_PCI_PATH] = dict(DISABLED_GPU_PROPS)
+        dp_del[DGPU_PCI_PATH] = list(DISABLED_GPU_DEL)
+        want_blocks = IGPU_BOOTKC_BLOCKS
+    else:
+        # Proven MBP8,2 dGPU path: keep AppleMuxControl & both PCI nodes active so GMUX hands off
+        # LVDS scanout cleanly from boot.efi, while locking boot NVRAM and PowerManagement GPUSwitch=1 to PEG.
+        nv_mux_add["gpu-power-prefs"] = b"\x00\x00\x00\x00"
+        nv_app_add["gpu-policy"] = b"\x01"
+        dp_add.pop(DGPU_PCI_PATH, None)
+        dp_del.pop(DGPU_PCI_PATH, None)
+        dp_add.pop(IGPU_PCI_PATH, None)
+        dp_del.pop(IGPU_PCI_PATH, None)
+        want_blocks = []
+
+    for bid in want_blocks:
+        blocks.append({
+            "Arch": "x86_64",
+            "Comment": f"Exclusive {mode} mode: disable {bid} in BootKC",
+            "Enabled": True,
+            "Identifier": bid,
+            "MaxKernel": "",
+            "MinKernel": "20.0.0",
+            "Strategy": "Exclude",
+        })
+    cfg["Kernel"]["Block"] = blocks
+    print(f"Configured MacBookPro8,2 exclusive GPU mode: {mode} (blocks={want_blocks})")
+
+
+def apply(esp: Path, payloads_hint: Path | None = None, gpu_mode: str | None = None, data_dir: Path | None = None) -> None:
+    _ = payloads_hint
+    mode = (gpu_mode or os.environ.get("HAO_GPU_MODE") or "dgpu").strip().lower()
     cfg_path = esp / "EFI/OC/config.plist"
     cfg = plistlib.loads(cfg_path.read_bytes())
 
-    # 1. Kernel patches
     patches = cfg.setdefault("Kernel", {}).setdefault("Patch", [])
     for want in MBP82_PATCHES:
         key = (want["Identifier"], want["Base"], want["Find"], want["Replace"])
@@ -92,12 +213,9 @@ def apply(esp: Path) -> None:
         ]
         if existing:
             existing[0]["Enabled"] = True
-            print("Kernel patch already present:", want["Comment"])
         else:
             patches.append(dict(want))
-            print("Added kernel patch:", want["Comment"])
 
-    # 2. Show OpenCore graphical picker (5s timeout) and Sandy Bridge / USB stability quirks
     boot = cfg.setdefault("Misc", {}).setdefault("Boot", {})
     boot["ShowPicker"] = True
     boot["Timeout"] = 5
@@ -106,23 +224,25 @@ def apply(esp: Path) -> None:
     cfg.setdefault("Kernel", {}).setdefault("Quirks", {})["DisableIoMapper"] = True
     cfg.setdefault("UEFI", {}).setdefault("Quirks", {})["ReleaseUsbOwnership"] = True
 
-    # 3. Sandy Bridge boot-args (verbose intentionally stays off)
     nv_apple = cfg.setdefault("NVRAM", {}).setdefault("Add", {}).setdefault(NV_APPLE_GUID, {})
-    args = [a for a in nv_apple.get("boot-args", "").split() if a not in ("-v", "debug=0x100")]
+    args = [a for a in nv_apple.get("boot-args", "").split() if a not in ("-v", "debug=0x100", "-nmacceldbg")]
     for arg in MBP82_BOOT_ARGS:
         if arg not in args:
             args.append(arg)
     nv_apple["boot-args"] = " ".join(args)
 
-    # 4. Broadcom Wi-Fi regulatory domain
     dp_add = cfg.setdefault("DeviceProperties", {}).setdefault("Add", {})
-    wifi_dp = dp_add.setdefault(WIFI_PCI_PATH, {})
-    wifi_dp["brcmfx-country"] = "US"
+    dp_add.setdefault(WIFI_PCI_PATH, {})["brcmfx-country"] = "US"
+
+    apply_exclusive_gpu_mode(cfg, esp, mode)
+    seed_power_management_plist(data_dir, mode)
 
     cfg_path.write_bytes(plistlib.dumps(cfg))
     patch_bluetooth_spoof(esp)
-    print("Applied MacBookPro8,2 OpenCore picker, quirks, boot-args, and device properties")
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]))
+    esp_arg  = Path(sys.argv[1])
+    oclp_arg = Path(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else None
+    data_arg = Path(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] else None
+    apply(esp_arg, oclp_arg, data_dir=data_arg)
