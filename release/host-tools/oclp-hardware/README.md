@@ -49,7 +49,10 @@ their file operations in order (`--profile` selects another model's reviewed map
 `profiles/<target>.json`, and `release/make-on-mac` routes `assembly["inputs"]["hardware"]`
 automatically). Entries with `"operation": "Remove System Volume"` delete incompatible stock
 bundles on the offline System volume (reporting `removed` only when at least one target
-existed). `lib/` holds OCLP's own volume and file-operation code, ported with local imports
+existed), and optional `symbol_rebinds` entries rebind undefined Mach-O kext symbols in place
+and ad-hoc re-sign the bundle (used by `profiles/mbp82.json` to rebind High Sierra
+`IOAcceleratorFamily2.kext`'s `__ZN9IOSurface19getIndexedTimestampEy` to Tahoe
+`IOSurface.kext`'s `const`-qualified `__ZNK9IOSurface19getIndexedTimestampEy`). `lib/` holds OCLP's own volume and file-operation code, ported with local imports
 (`provenance.json` names the upstream files and their hashes).
 
 ## Model table (models.json)

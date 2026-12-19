@@ -18,7 +18,7 @@ import (
 )
 
 func (f *flags) buildImageCommand() *cobra.Command {
-	var name, model, profile, target, toDir, kitDir, volgroup, baseCache, logFmt, checkout string
+	var name, model, profile, target, gpuMode, toDir, kitDir, volgroup, baseCache, logFmt, checkout string
 	var dryRun, quiet, verbose bool
 
 	cmd := &cobra.Command{
@@ -27,6 +27,13 @@ func (f *flags) buildImageCommand() *cobra.Command {
 		SilenceUsage: true,
 		Args:         cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if gpuMode != "" && gpuMode != "dgpu" && gpuMode != "igpu" {
+				exitCode = exitUsage
+				return fmt.Errorf("unsupported --gpu mode %q (expected dgpu or igpu)", gpuMode)
+			}
+			if gpuMode != "" {
+				_ = os.Setenv("HAO_GPU_MODE", gpuMode)
+			}
 			if logFmt != "" && logFmt != "plain" && logFmt != "json" {
 				exitCode = exitUsage
 				return fmt.Errorf("unsupported --log format %q (expected plain or json)", logFmt)
@@ -92,6 +99,7 @@ func (f *flags) buildImageCommand() *cobra.Command {
 	fl.StringVar(&model, "model", "", "Mac model identifier (e.g. MacBookPro9,2)")
 	fl.StringVar(&profile, "profile", "", "image profile name (e.g. generic)")
 	fl.StringVar(&target, "target", "", "target shorthand (e.g. mbp92, mbp82, or generic)")
+	fl.StringVar(&gpuMode, "gpu", "", "dual-GPU Macs (e.g. MacBookPro8,2): lock exclusively to dgpu or igpu")
 	fl.StringVar(&toDir, "to", "", "folder where the bundle is created (default: hao-images in your home folder)")
 	fl.StringVar(&kitDir, "kit", "", "pre-staged kit folder (skips downloads and kit staging)")
 	fl.StringVar(&volgroup, "volgroup", "", "path to volgroup helper")

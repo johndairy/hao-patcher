@@ -51,6 +51,7 @@ Intel Macs are untested. Tested with macOS 27.2.1 (26B131).
 | Mac | Status |
 |---|---|
 | MacBook Pro 13-inch, Mid 2012 (MacBookPro9,2) | Proven: hao is developed and tested on it |
+| MacBook Pro 15-inch, Early 2011 (MacBookPro8,2) | Experimental (`mbp82-26B131`): non-Metal OpenGL desktop via `QuartzCor2`/`SkyLght2` and `NonMetalAccelFix.kext` with exclusive `--gpu {dgpu,igpu}` selection (Metal-only apps and dynamic GMUX switching unsupported) |
 | Any Intel machine with software graphics (the `generic` image) | Experimental in v0.0.1: not yet shown working on this release |
 | The `blank` image (the macOS 27 layer alone, no drivers of any machine) | Experimental in v0.0.1: never built or started |
 | Other Intel Macs and PCs (hackintoshes) | Untested: try it on a Mac you can erase, and tell us what happened |

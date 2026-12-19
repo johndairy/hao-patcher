@@ -385,6 +385,11 @@ func ApplyHardwarePlan(ctx context.Context, rep *work.Report, art *os.Root, stag
 			return err
 		}
 	}
+	for _, rb := range plan.SymbolRebinds {
+		if err := applySymbolRebind(sys, uid, gid, rb); err != nil {
+			return err
+		}
+	}
 	if plan.RepairSrcRel != "" && plan.RepairDstRel != "" {
 		if err := in.installRepair(data, plan.RepairSrcRel, plan.RepairDstRel); err != nil {
 			return err

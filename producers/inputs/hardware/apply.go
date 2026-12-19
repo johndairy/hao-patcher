@@ -166,6 +166,20 @@ func PlanApply(art, sys, data *os.Root, stageDir string, now func() time.Time) (
 		})
 		installed = append(installed, dest)
 	}
+	if rbs, ok := profile.Get("symbol_rebinds").([]any); ok {
+		for i, item := range rbs {
+			o, _ := item.(*pyjson.Object)
+			if o == nil || o.Str("bundle") == "" || o.Str("executable") == "" || o.Str("from") == "" || o.Str("to") == "" {
+				return nil, fmt.Errorf("the hardware map's symbol_rebinds[%d] is incomplete", i)
+			}
+			plan.SymbolRebinds = append(plan.SymbolRebinds, producer.HardwareSymbolRebind{
+				Bundle:     o.Str("bundle"),
+				Executable: o.Str("executable"),
+				From:       o.Str("from"),
+				To:         o.Str("to"),
+			})
+		}
+	}
 	sn, err := nodeAt(art, "payload/RSRRepair")
 	if err != nil {
 		return nil, err
