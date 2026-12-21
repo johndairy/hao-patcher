@@ -2,7 +2,7 @@
   "schema": 3,
   "id": "golden-gate-nonmetal-accel-fix",
   "version": 1,
-  "summary": "Installs NonMetalAccelFix.kext v1.0.9 onto the OpenCore EFI partition and registers it after Lilu.kext to bridge Darwin 27 IOSurface and IOAcceleratorFamily2 ABIs for HD 3000 and TeraScale 2.",
+  "summary": "Installs NonMetalAccelFix.kext v1.0.14 onto the OpenCore EFI partition and registers it after Lilu.kext to bridge Darwin 27 IOSurface and IOAcceleratorFamily2 ABIs for HD 3000 and TeraScale 2.",
   "status": "tested",
   "pack": "nonmetal-common",
   "stage": "efi",
@@ -60,7 +60,7 @@
       "origin": {
         "kind": "hao",
         "row": "nonmetal_accel_fix",
-        "note": "Lilu plugin v1.0.9 compiled from intel/kernel/nonmetal-accel-fix"
+        "note": "Lilu plugin v1.0.14 compiled from intel/kernel/nonmetal-accel-fix"
       },
       "tree": true
     }

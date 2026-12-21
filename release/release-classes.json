@@ -995,7 +995,7 @@
    "class": "ours",
    "publish": "tar",
    "producer": "release/build/build nonmetal-accel-fix",
-   "reason": "NonMetalAccelFix.kext v1.0.9 Lilu plugin compiled from intel/kernel/nonmetal-accel-fix"
+   "reason": "NonMetalAccelFix.kext v1.0.14 Lilu plugin compiled from intel/kernel/nonmetal-accel-fix"
   }
  }
 }

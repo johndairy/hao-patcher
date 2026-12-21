@@ -2394,7 +2394,7 @@
    "group": "intel",
    "dir": "intel/kernel/nonmetal-accel-fix",
    "arch": "x86_64",
-   "note": "NonMetalAccelFix.kext v1.0.9 Lilu plugin for Darwin 27 IOSurface/IOAcceleratorFamily2 compatibility (recipe golden-gate-nonmetal-accel-fix)",
+   "note": "NonMetalAccelFix.kext v1.0.14 Lilu plugin for Darwin 27 IOSurface/IOAcceleratorFamily2 compatibility (recipe golden-gate-nonmetal-accel-fix)",
    "sources": [
     "Info.plist",
     "kext_info.c",

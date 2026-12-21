@@ -26,7 +26,7 @@ trap 'rm -rf "$W"' EXIT
 INC_FLAGS="-I$LILU_INC -I$SDK_DIR/Headers -I$HOST_SDK/System/Library/Frameworks/Kernel.framework/Headers -I$HERE"
 [ -d "$SDK_DIR/Headers/bsd" ] && INC_FLAGS="$INC_FLAGS -I$SDK_DIR/Headers/bsd"
 
-COMMON_C="-arch x86_64 -mmacosx-version-min=10.14 -mkernel -Os -fno-builtin -fno-common -fno-stack-protector -mno-red-zone -mcmodel=kernel -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DAPPLE -DNeXT -DX86_64 -DDEBUG=0 -DPRODUCT_NAME=NonMetalAccelFix -DMODULE_VERSION=1.0.9"
+COMMON_C="-arch x86_64 -mmacosx-version-min=10.14 -mkernel -Os -fno-builtin -fno-common -fno-stack-protector -mno-red-zone -mcmodel=kernel -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DAPPLE -DNeXT -DX86_64 -DDEBUG=0 -DPRODUCT_NAME=NonMetalAccelFix -DMODULE_VERSION=1.0.14"
 
 # shellcheck disable=SC2086
 clang++ $COMMON_C -std=c++17 -fapple-kext -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -msoft-float   -I"$SDK_DIR/Headers" -I"$LILU_INC" -c "$PLUGIN_START" -o "$W/plugin_start.o"

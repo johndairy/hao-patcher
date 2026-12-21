@@ -128,6 +128,16 @@ func Producers(stampFn func(kc, exe []byte, kext string) ([]byte, string, error)
 				if werr := stageRoot.WriteFile(Config, updCfg, 0o644); werr != nil {
 					return producer.Result{}, werr
 				}
+				if gpuMode == "igpu" {
+					blockerRel := igpuDemuxBlockerDir + "/Contents/Info.plist"
+					if merr := stageRoot.MkdirAll(path.Dir(blockerRel), 0o755); merr != nil {
+						return producer.Result{}, merr
+					}
+					if berr := stageRoot.WriteFile(blockerRel, []byte(igpuDemuxBlockerPlistXML), 0o644); berr != nil {
+						return producer.Result{}, berr
+					}
+					kextDirs = append(kextDirs, igpuDemuxBlockerDir)
+				}
 			}
 			var arts []artifact.Artifact
 			var entries []delta.Entry
