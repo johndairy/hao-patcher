@@ -21,6 +21,8 @@ def extract_kext_from_oclp_tar(oclp_tar: Path, bundle_name: str, dst_kexts: Path
     dst = dst_kexts / bundle_name
     if dst.exists():
         shutil.rmtree(dst)
+    if oclp_tar.is_dir() and (oclp_tar / "oclp-source.tar").is_file():
+        oclp_tar = oclp_tar / "oclp-source.tar"
     with tarfile.open(oclp_tar) as tf:
         zmembers = [
             m for m in tf.getmembers()
