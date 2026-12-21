@@ -201,7 +201,7 @@ def route_nonmetal_glvm_plugin(system, owner='root:wheel'):
     tmp = libs / '.libGLVMPlugin.dylib.hao'
     if tmp.exists() or tmp.is_symlink():
         tmp.unlink()
-    shutil.copy2(src, tmp)
+    shutil.copyfile(src, tmp)
     tmp.chmod(0o755)
     subprocess.run(['/usr/sbin/chown', owner, str(tmp)], check=True)
     os.replace(tmp, dst)
