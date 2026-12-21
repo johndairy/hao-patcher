@@ -739,6 +739,14 @@
    "producer": "patches/golden-gate-bk-touch-stub/build/make",
    "reason": "x86_64 BKTouchDeliveryObservation stub compiled from patches/golden-gate-bk-touch-stub/build",
    "publish": "file"
+  },
+  "tahoe_mbp161_drivers": {
+   "class": "made-on-mac",
+   "inputs": [
+    "installer"
+   ],
+   "producer": "tools/cache-dylib (extracted from 25G342 dyld_shared_cache_x86_64h + SLE bundle resources)",
+   "reason": "Tahoe 25G342 AMD Navi 14, Intel UHD 630, MultitouchHID, and BridgeAudio userspace bundles for MacBookPro16,1"
   }
  }
 }

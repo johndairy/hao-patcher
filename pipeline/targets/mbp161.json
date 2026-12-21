@@ -1,0 +1,409 @@
+{
+ "model": "MacBookPro16,1",
+ "board_id": "Mac-E1008331FDC96864",
+ "gpu": "Intel UHD Graphics 630 (Coffee Lake) + AMD Radeon Pro 5500M (Navi 14)",
+ "facts": {
+  "gpu": [
+   "intel-kbl",
+   "amd-navi"
+  ],
+  "firmware": "t2",
+  "note": "Checked against recipe requires (docs/requires.md) along with oclp_hardware_profile CPU flags."
+ },
+ "oclp_hardware_profile": {
+  "format": 1,
+  "sources": {
+   "model, board_id, firmware_vendor, pci": "IODeviceTree and IOPCIDevice of a MacBookPro16,1 (25G342)",
+   "cpu.name, cpu.flags, cpu.leafs": "sysctl machdep.cpu.{brand_string,features,leaf7_features} on a MacBookPro16,1 (i9-9980HK)",
+   "third_party_sata_ssd": "Apple ANS2 NVMe controller (no SATA bus)",
+   "t1_chip": "Apple T2 Security Chip (j152f), not T1"
+  },
+  "model": "MacBookPro16,1",
+  "board_id": "Mac-E1008331FDC96864",
+  "firmware_vendor": "Apple",
+  "cpu": {
+   "name": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+   "flags": [
+    "ACPI",
+    "AES",
+    "APIC",
+    "AVX1.0",
+    "CLFSH",
+    "CMOV",
+    "CX16",
+    "CX8",
+    "DE",
+    "DS",
+    "DSCPL",
+    "DTES64",
+    "EST",
+    "F16C",
+    "FMA",
+    "FPU",
+    "FXSR",
+    "HTT",
+    "MCA",
+    "MCE",
+    "MMX",
+    "MON",
+    "MOVBE",
+    "MSR",
+    "MTRR",
+    "OSXSAVE",
+    "PAE",
+    "PAT",
+    "PBE",
+    "PCID",
+    "PCLMULQDQ",
+    "PDCM",
+    "PGE",
+    "POPCNT",
+    "PSE",
+    "PSE36",
+    "RDRAND",
+    "SEGLIM64",
+    "SEP",
+    "SS",
+    "SSE",
+    "SSE2",
+    "SSE3",
+    "SSE4.1",
+    "SSE4.2",
+    "SSSE3",
+    "TM",
+    "TM2",
+    "TPR",
+    "TSC",
+    "TSCTMR",
+    "VME",
+    "VMX",
+    "X2APIC",
+    "XSAVE"
+   ],
+   "leafs": [
+    "ACAPMSR",
+    "ADX",
+    "AVX2",
+    "BMI1",
+    "BMI2",
+    "CLFSOPT",
+    "ERMS",
+    "FPU_CSDS",
+    "IBRS",
+    "INVPCID",
+    "IPT",
+    "L1DF",
+    "MDCLEAR",
+    "MPX",
+    "RDSEED",
+    "RDWRFSGS",
+    "SGX",
+    "SGXLC",
+    "SMAP",
+    "SMEP",
+    "SSBD",
+    "STIBP",
+    "TSC_THREAD_OFFSET"
+   ]
+  },
+  "ambient_light_sensor": true,
+  "pcie_webcam": false,
+  "t1_chip": false,
+  "third_party_sata_ssd": false,
+  "oclp_patch_sets_record": [],
+  "pci": [
+   {
+    "name": "MCHC",
+    "vendor_id": "0x8086",
+    "device_id": "0x3e20",
+    "class_code": "0x060000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/MCHC@0"
+   },
+   {
+    "name": "PEG0",
+    "vendor_id": "0x8086",
+    "device_id": "0x1901",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG0@10000"
+   },
+   {
+    "name": "EGP0",
+    "vendor_id": "0x1002",
+    "device_id": "0x1478",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG0@10000/EGP0@0"
+   },
+   {
+    "name": "EGP1",
+    "vendor_id": "0x1002",
+    "device_id": "0x1479",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG0@10000/EGP0@0/EGP1@0"
+   },
+   {
+    "name": "GFX0",
+    "vendor_id": "0x1002",
+    "device_id": "0x7340",
+    "class_code": "0x030000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG0@10000/EGP0@0/EGP1@0/GFX0@0",
+    "model": "AMD Radeon Pro 5500M"
+   },
+   {
+    "name": "HDAU",
+    "vendor_id": "0x1002",
+    "device_id": "0xab38",
+    "class_code": "0x040300",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG0@10000/EGP0@0/EGP1@0/HDAU@1"
+   },
+   {
+    "name": "PEG1",
+    "vendor_id": "0x8086",
+    "device_id": "0x1905",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001"
+   },
+   {
+    "name": "UPSB",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0"
+   },
+   {
+    "name": "DSB0",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB0@0"
+   },
+   {
+    "name": "NHI0",
+    "vendor_id": "0x8086",
+    "device_id": "0x15eb",
+    "class_code": "0x088000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB0@0/NHI0@0"
+   },
+   {
+    "name": "DSB1",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB1@10000"
+   },
+   {
+    "name": "DSB2",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB2@20000"
+   },
+   {
+    "name": "XHC2",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ec",
+    "class_code": "0x0c0330",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB2@20000/XHC2@0"
+   },
+   {
+    "name": "DSB4",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG1@10001/UPSB@0/DSB4@40000"
+   },
+   {
+    "name": "PEG2",
+    "vendor_id": "0x8086",
+    "device_id": "0x1909",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002"
+   },
+   {
+    "name": "UPSB",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0"
+   },
+   {
+    "name": "DSB0",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB0@0"
+   },
+   {
+    "name": "NHI0",
+    "vendor_id": "0x8086",
+    "device_id": "0x15eb",
+    "class_code": "0x088000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB0@0/NHI0@0"
+   },
+   {
+    "name": "DSB1",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB1@10000"
+   },
+   {
+    "name": "DSB2",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB2@20000"
+   },
+   {
+    "name": "XHC3",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ec",
+    "class_code": "0x0c0330",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB2@20000/XHC3@0"
+   },
+   {
+    "name": "DSB4",
+    "vendor_id": "0x8086",
+    "device_id": "0x15ea",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/PEG2@10002/UPSB@0/DSB4@40000"
+   },
+   {
+    "name": "IGPU",
+    "vendor_id": "0x8086",
+    "device_id": "0x3e9b",
+    "class_code": "0x030000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/IGPU@20000",
+    "model": "Intel UHD Graphics 630"
+   },
+   {
+    "name": "pci8086,a379",
+    "vendor_id": "0x8086",
+    "device_id": "0xa379",
+    "class_code": "0x118000",
+    "acpi_path": ""
+   },
+   {
+    "name": "XHC1",
+    "vendor_id": "0x8086",
+    "device_id": "0xa36d",
+    "class_code": "0x0c0330",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/XHC1@140000"
+   },
+   {
+    "name": "pci8086,a36f",
+    "vendor_id": "0x8086",
+    "device_id": "0xa36f",
+    "class_code": "0x050000",
+    "acpi_path": ""
+   },
+   {
+    "name": "IMEI",
+    "vendor_id": "0x8086",
+    "device_id": "0xa360",
+    "class_code": "0x078000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/IMEI@160000"
+   },
+   {
+    "name": "RP17",
+    "vendor_id": "0x8086",
+    "device_id": "0xa340",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP17@1b0000"
+   },
+   {
+    "name": "ANS2",
+    "vendor_id": "0x106b",
+    "device_id": "0x2005",
+    "class_code": "0x018002",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP17@1b0000/ANS2@0"
+   },
+   {
+    "name": "IOBC",
+    "vendor_id": "0x106b",
+    "device_id": "0x1801",
+    "class_code": "0x000000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP17@1b0000/IOBC@1"
+   },
+   {
+    "name": "SEPM",
+    "vendor_id": "0x106b",
+    "device_id": "0x1802",
+    "class_code": "0x000000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP17@1b0000/SEPM@2"
+   },
+   {
+    "name": "ADIO",
+    "vendor_id": "0x106b",
+    "device_id": "0x1803",
+    "class_code": "0x040100",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP17@1b0000/ADIO@3"
+   },
+   {
+    "name": "RP01",
+    "vendor_id": "0x8086",
+    "device_id": "0xa338",
+    "class_code": "0x060400",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP01@1c0000"
+   },
+   {
+    "name": "ARPT",
+    "vendor_id": "0x14e4",
+    "device_id": "0x4464",
+    "class_code": "0x028000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/RP01@1c0000/ARPT@0"
+   },
+   {
+    "name": "URT0",
+    "vendor_id": "0x8086",
+    "device_id": "0xa328",
+    "class_code": "0x078000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/URT0@1e0000"
+   },
+   {
+    "name": "LPCB",
+    "vendor_id": "0x8086",
+    "device_id": "0xa313",
+    "class_code": "0x060100",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/LPCB@1f0000"
+   },
+   {
+    "name": "SBUS",
+    "vendor_id": "0x8086",
+    "device_id": "0xa323",
+    "class_code": "0x0c0500",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/SBUS@1f0004"
+   },
+   {
+    "name": "XSPI",
+    "vendor_id": "0x8086",
+    "device_id": "0xa324",
+    "class_code": "0x0c8000",
+    "acpi_path": "IOACPIPlane:/_SB/PCI0@0/XSPI@1f0005"
+   }
+  ]
+ },
+ "efi_build": {
+  "source": "pinned OCLP source and payloads; no installed OCLP application",
+  "settings": {
+   "sip_status": false,
+   "secure_status": false,
+   "serial_settings": "None",
+   "opencore_debug": false,
+   "showpicker": true,
+   "oc_timeout": 5,
+   "disable_mediaanalysisd": true,
+   "boot_efi": false
+  }
+ },
+ "esp": {
+  "path": "-",
+  "sha256": "-",
+  "note": "base EFI tree built from pinned OCLP source and payloads via efi_build for MacBookPro16,1"
+ },
+ "platform_data": {
+  "opencore_reasons": {
+   "nvram-add:4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch=sbvmm": "OCLP RestrictEvents: enables VMM board-id compatibility patching on MacBookPro16,1 for Darwin 27"
+  },
+  "kext_provenance": {}
+ }
+}

@@ -129,7 +129,8 @@ class Extraction:
         # read-only segment (__OBJC_STRS) placed right after __TEXT, so 32-bit relative method-type offsets still reach.
         self.pool, self.pool_index = bytearray(), {}
         text = next(s for s in self.image.segments if s.name == '__TEXT')
-        self.pool_base = page_up(text.end)
+        self.objc_info_base = page_up(text.end) if self.image.section('__objc_imageinfo') is not None else None
+        self.pool_base = page_up(text.end) + (PAGE if self.objc_info_base is not None else 0)
 
     # ----- helpers
     def own(self, address):
@@ -322,8 +323,27 @@ class Extraction:
         if sect is None:
             return
         version, flags = struct.unpack('<II', self.out.read(sect.addr, 8))
-        self.out.write(sect.addr, struct.pack('<II', version, flags & ~IMAGE_INFO_CLEAR))
+        cleaned = struct.pack('<II', version, flags & ~IMAGE_INFO_CLEAR)
+        self.out.write(sect.addr, cleaned)
         self.stats['objc_image_info_flags'] = f'{flags:#x} -> {flags & ~IMAGE_INFO_CLEAR:#x}'
+        for seg in self.out.segments:
+            seg.sections = [s for s in seg.sections if s.name != '__objc_imageinfo']
+        start = self.objc_info_base
+        if self.out.segment_at(start) or any(start < s.vmaddr < start + PAGE for s in self.out.segments):
+            raise ExtractError(f'no room for __objc_imageinfo segment at {start:#x}')
+        existing_segs = {s.name for s in self.out.segments}
+        seg_name = next(n for n in ('__DATA_DIRTY', '__DATA_CONST', '__DATA', '__DATA_OBJC', '__DATA_INFO') if n not in existing_segs)
+        iseg = dsc.Segment(struct.pack('<II', dsc.LC_SEGMENT_64, 72) + b'\0'*64)
+        iseg.name, iseg.vmaddr, iseg.vmsize = seg_name, start, PAGE
+        iseg.initprot = iseg.maxprot = VM_PROT_READ | VM_PROT_WRITE
+        iseg.flags = SG_READ_ONLY
+        isect = dsc.Section(b'\0'*80)
+        isect.name, isect.segment, isect.addr, isect.size, isect.align = '__objc_imageinfo', seg_name, start, 8, 2
+        isect.flags = sect.flags
+        iseg.sections = [isect]
+        idata = bytearray(PAGE)
+        idata[:8] = cleaned
+        self.out.add(iseg, idata)
 
     def selrefs(self):
         """Point every selector reference at the image's own copy of the name; {name: selref address}."""
@@ -677,6 +697,23 @@ class Extraction:
     def write(self):
         img = self.image
         segments = [s for s in self.out.segments]
+        header_room = min(s.addr for s in segments[0].sections) - segments[0].vmaddr - 32
+        id_len = (24 + len(self.install_name.encode()) + 1 + 7) & ~7
+        fixed_non_seg = (
+            72  # __LINKEDIT
+            + id_len
+            + 48  # LC_DYLD_INFO_ONLY
+            + 24  # LC_SYMTAB
+            + 80  # LC_DYSYMTAB
+            + 24  # LC_UUID
+            + sum(len(body) for cmd, body in img.commands
+                  if cmd in (dsc.LC_BUILD_VERSION, dsc.LC_SOURCE_VERSION) or cmd in dsc.DYLIB_COMMANDS)
+            + 16 * sum(1 for kind in (dsc.LC_FUNCTION_STARTS, dsc.LC_DATA_IN_CODE) if img.command(kind) is not None)
+        )
+        dummy_seg_cmds = [s.pack() for s in segments]
+        pre_dropped = fit_header(segments, dummy_seg_cmds, header_room - 16 - fixed_non_seg)
+        if pre_dropped:
+            self.stats['informational_section_headers_dropped'] = pre_dropped
         # file layout: segments in address order, page-aligned
         offset = 0
         for seg in segments:
@@ -801,7 +838,9 @@ class Extraction:
         dropped = fit_header(segments, commands, header_room - 16)  # 16: LC_CODE_SIGNATURE added by codesign
         sizeofcmds = sum(len(c) for c in commands)
         if dropped:
-            self.stats['informational_section_headers_dropped'] = dropped
+            self.stats['informational_section_headers_dropped'] = (
+                self.stats.get('informational_section_headers_dropped', []) + dropped
+            )
         self.stats['header_room'] = header_room - sizeofcmds
         if sizeofcmds + 16 > header_room:  # 16: LC_CODE_SIGNATURE added by codesign
             raise ExtractError(f'load commands need {sizeofcmds + 16} bytes, the header has {header_room}')

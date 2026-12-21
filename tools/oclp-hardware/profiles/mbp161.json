@@ -1,0 +1,9 @@
+{
+ "schema": 1,
+ "name": "mbp161-tahoe-native-no-oclp-patchsets",
+ "model": "MacBookPro16,1",
+ "comment": "MacBookPro16,1 (2019 16-inch, T2, Coffee Lake UHD 630 + AMD Radeon Pro 5500M) is natively supported by Tahoe 25G342 and selects zero OCLP root patch sets.",
+ "patchset_order": [],
+ "patches": {},
+ "entries": []
+}

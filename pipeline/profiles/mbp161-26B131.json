@@ -1,0 +1,6 @@
+{
+ "comment": "mbp161-26B131: macOS 27.2.1 (26B131) Tahoe-native Metal + T2 image for MacBookPro16,1 (Coffee Lake i9-9980HK + UHD 630 + Radeon Pro 5500M).",
+ "target": "mbp161",
+ "recipes": [],
+ "release": false
+}

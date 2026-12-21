@@ -1,0 +1,96 @@
+"""Configure MacBookPro16,1 (T2 + AVX2 + Navi 14 / UHD 630) OpenCore kexts and boot-args for Darwin 27."""
+import io
+from pathlib import Path
+import plistlib
+import shutil
+import sys
+import tarfile
+import zipfile
+
+NV_APPLE_GUID = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+MBP161_BOOT_ARGS = ("-crypt_force_avx", "-no_compat_check")
+
+WANTED_OCLP_KEXTS = (
+    ("CryptexFixup.kext", "Contents/MacOS/CryptexFixup", "OS cryptex APFS root-hash bypass on Darwin 27 (requires -crypt_force_avx on AVX2)"),
+    ("AMFIPass.kext", "Contents/MacOS/AMFIPass", "AMFI compatibility alongside amfi_get_out_of_my_way=1"),
+)
+
+
+def extract_kext_from_oclp_tar(oclp_tar: Path, bundle_name: str, dst_kexts: Path) -> None:
+    stem = bundle_name.removesuffix(".kext")
+    dst = dst_kexts / bundle_name
+    if dst.exists():
+        shutil.rmtree(dst)
+    with tarfile.open(oclp_tar) as tf:
+        zmembers = [
+            m for m in tf.getmembers()
+            if m.isfile() and "/Kexts/" in m.name and Path(m.name).name.startswith(stem + "-") and m.name.endswith(".zip")
+        ]
+        if not zmembers:
+            raise FileNotFoundError(f"{bundle_name} zip not found in {oclp_tar}")
+        zraw = tf.extractfile(sorted(zmembers)[-1]).read()
+    with zipfile.ZipFile(io.BytesIO(zraw)) as zf:
+        prefix = bundle_name + "/"
+        matched = [n for n in zf.namelist() if n.startswith(prefix) and not n.endswith("/")]
+        if not matched:
+            raise FileNotFoundError(f"{bundle_name} bundle missing inside {zmembers[-1].name}")
+        for name in matched:
+            rel = Path(name[len(prefix):])
+            if any(p.startswith("._") or p == "__MACOSX" for p in rel.parts):
+                continue
+            out = dst / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(zf.read(name))
+
+
+def apply(esp: Path, oclp_tar: Path) -> None:
+    kexts_dir = esp / "EFI/OC/Kexts"
+    kexts_dir.mkdir(parents=True, exist_ok=True)
+    for dsym in list(kexts_dir.glob("*.dSYM")):
+        shutil.rmtree(dsym, ignore_errors=True)
+
+    cfg_path = esp / "EFI/OC/config.plist"
+    cfg = plistlib.loads(cfg_path.read_bytes())
+    kadd = cfg.setdefault("Kernel", {}).setdefault("Add", [])
+
+    lilu_idx = next((i for i, k in enumerate(kadd) if k.get("BundlePath") == "Lilu.kext"), len(kadd) - 1)
+    insert_pos = lilu_idx + 1
+
+    for bundle_name, exe_rel, comment in WANTED_OCLP_KEXTS:
+        if not (kexts_dir / bundle_name / "Contents/Info.plist").is_file():
+            extract_kext_from_oclp_tar(oclp_tar, bundle_name, kexts_dir)
+        entry = {
+            "Arch": "x86_64",
+            "BundlePath": bundle_name,
+            "Comment": comment,
+            "Enabled": True,
+            "ExecutablePath": exe_rel,
+            "MaxKernel": "",
+            "MinKernel": "20.0.0",
+            "PlistPath": "Contents/Info.plist",
+        }
+        existing = next((i for i, k in enumerate(kadd) if k.get("BundlePath") == bundle_name), None)
+        if existing is not None:
+            kadd[existing] = entry
+        else:
+            kadd.insert(insert_pos, entry)
+            insert_pos += 1
+
+    cfg.setdefault("Kernel", {}).setdefault("Quirks", {})["DisableIoMapper"] = False
+    cfg.setdefault("Misc", {}).setdefault("Boot", {})["ShowPicker"] = True
+    cfg.setdefault("Misc", {}).setdefault("Boot", {})["Timeout"] = 5
+    cfg.setdefault("Misc", {}).setdefault("Debug", {})["DisableWatchDog"] = True
+
+    nv_apple = cfg.setdefault("NVRAM", {}).setdefault("Add", {}).setdefault(NV_APPLE_GUID, {})
+    args = [a for a in nv_apple.get("boot-args", "").split() if a not in ("-v", "debug=0x100", "dart=0")]
+    for arg in MBP161_BOOT_ARGS:
+        if arg not in args:
+            args.append(arg)
+    nv_apple["boot-args"] = " ".join(args)
+
+    cfg_path.write_bytes(plistlib.dumps(cfg))
+    print(f"Configured MacBookPro16,1 OpenCore EFI (boot-args: {nv_apple['boot-args']})")
+
+
+if __name__ == "__main__":
+    apply(Path(sys.argv[1]), Path(sys.argv[2]))

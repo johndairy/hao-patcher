@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "description": "MacBookPro16,1 model files: Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundles and OpenCore T2 AVX2 cryptex config.",
+ "detect": {
+  "board_ids": [
+   "Mac-E1008331FDC96864"
+  ]
+ },
+ "oclp_patchsets": [],
+ "phase": "installer",
+ "proven_on": [
+  "MacBookPro16,1"
+ ],
+ "layer": "platform",
+ "kind": "model",
+ "platform": "apple-intel"
+}

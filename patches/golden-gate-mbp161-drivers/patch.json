@@ -1,0 +1,1746 @@
+{
+ "revision": 1,
+ "pack": "mbp161",
+ "stage": "oclp-hook",
+ "status": "product",
+ "validated": false,
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": [
+   "avx2"
+  ],
+  "gpu": [
+   "intel-kbl",
+   "amd-navi"
+  ],
+  "firmware": [
+   "t2"
+  ]
+ },
+ "inputs": [
+  "tahoe_mbp161_drivers"
+ ],
+ "files": [
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/MacOS/AppleTimeSyncAudioClock",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/BridgeAudioSP.driver/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/BridgeAudioSP.driver/Contents/MacOS/BridgeAudioSP",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/BridgeAudioSP.driver/Contents/Resources/Localizable.loctable",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/BridgeAudioSP.driver/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Audio/Plug-Ins/HAL/BridgeAudioSP.driver/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/MacOS/AMDMTLBronzeDriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/Resources/BronzeStatistics-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/Resources/BronzeStatistics-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/Resources/BronzeStatistics-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/Resources/SI-BronzeStatistics-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDMTLBronzeDriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver.bundle/Contents/MacOS/AMDRadeonVADriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/MacOS/AMDRadeonVADriver2",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonVADriver2.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/GFX10Statistics-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/MPSPlugin_GFX10.dict",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/Resources/TensileKernels_GFX10.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/MacOS/AMDRadeonX6000Shared",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/Resources/runtime.amdil.bc",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/Resources/runtime.amdil.builtin",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/Resources/runtime.amdil_instrumented.bc",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/Resources/runtime.amdil_instrumented.builtin",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDRadeonX6000Shared.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/MacOS/AMDShared",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDIL902.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libAMDNTPlugin.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libGCNASM.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/Resources/runtime.amdil.bc",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/Resources/runtime.amdil.builtin",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/Resources/runtime.amdil_instrumented.bc",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/Resources/runtime.amdil_instrumented.builtin",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AMDShared.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/MacOS/AppleIntelKBLGraphicsGLDriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/MacOS/libigdmd.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/MacOS/AppleIntelKBLGraphicsMTLDriver",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/MacOS/libigdmd.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/PkgInfo",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/MetalStatistics-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/MetalStatistics-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/MetalStatistics-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeBasic-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeBasic-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeBasic-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtended-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtended-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtended-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtra-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtra-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeExtra-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeL3Cache-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeL3Cache-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/ComputeL3Cache-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/HDCAndSF-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/HDCAndSF-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/HDCAndSF-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_1-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_1-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_1-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_2-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_2-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_2-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_3-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_3-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/L3_3-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryReads-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryReads-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryReads-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryWrites-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryWrites-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/MemoryWrites-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RasterizerAndPixelBackend-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RasterizerAndPixelBackend-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RasterizerAndPixelBackend-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderBasic-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderBasic-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderBasic-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderDX1x-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderPipeProfile-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderPipeProfile-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/RenderPipeProfile-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/Sampler-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/Sampler-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/Sampler-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_1-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_1-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_1-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_2-analysis.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_2-counters.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/autocorr1/TDL_2-derived.js",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/Resources/runtime.gpuencode.split",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/MacOS/AppleMetalOpenGLRenderer",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/PlugIns/libGLDPlugin32023.dylib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/GLDBuiltins.bc",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMultitouchDriver.kext/Contents/PlugIns/MultitouchHID.plugin/Contents/Info.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMultitouchDriver.kext/Contents/PlugIns/MultitouchHID.plugin/Contents/MacOS/MultitouchHID",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMultitouchDriver.kext/Contents/PlugIns/MultitouchHID.plugin/Contents/_CodeSignature/CodeResources",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleMultitouchDriver.kext/Contents/PlugIns/MultitouchHID.plugin/Contents/version.plist",
+   "origin": {
+    "kind": "tahoe",
+    "row": "tahoe_mbp161_drivers",
+    "note": "Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1"
+   },
+   "install": {
+    "mode": "0644",
+    "owner": "root:wheel"
+   }
+  }
+ ]
+}
