@@ -25,3 +25,7 @@ Bridges Darwin 27 (`26B131`) / Tahoe `IOSurface.kext` (`393.5.11`) with OCLP's l
 Verified live on an Early 2011 15-inch `MacBookPro8,2` (`i7-2635QM`, Intel HD Graphics 3000 + Dual-Link LVDS):
 - `NonMetalAccelFixStatus`: `v1.0.14 rootVT=1 surfVT=1 hdMD1=0 hdMD2=0 hdP1=0 hdDCC=0 pdu=0/0 snbBD=0 snbPG=0 dl=1 gmux=3 vt=255 unmapR=0(0x0) unmapS=0(0x0)`
 - `WindowServer` maps `SkyLght2`, `QuartzCor2`, and `AppleIntelHD3000GraphicsGLDriver` with Dual-Link LVDS scanout, hardware cursor tracking, lid-close GMUX backlight blanking/wake, and zero kernel panics or `CVMCompiler` crashes.
+
+## Known Limitations
+
+- In `-igpudemux` (`--gpu igpu`) mode, LPC GMUX `0x774..0x777` brightness is captured at boot and toggled across display/lid sleep (`state < 2`) and wake, while interactive macOS display brightness adjustments do not yet update GMUX PWM.

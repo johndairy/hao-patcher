@@ -47,9 +47,12 @@ and snapshots are left to the image build.
 `profiles/mbp92.json` lists the nine OCLP patch sets selected for MacBookPro9,2 and
 their file operations in order (`--profile` selects another model's reviewed map under
 `profiles/<target>.json`, and `release/make-on-mac` routes `assembly["inputs"]["hardware"]`
-automatically). Entries with `"operation": "Remove System Volume"` delete incompatible stock
-bundles on the offline System volume (reporting `removed` only when at least one target
-existed), and optional `symbol_rebinds` entries rebind undefined Mach-O kext symbols in place
+automatically). Entries may specify `exclude_paths` to omit incompatible donor subpaths during extraction
+(used by `profiles/mbp82.json` when merging Mojave `10.14.3` `OpenGL.framework` so Tahoe's
+`CVMCompiler` and LLVM `32023` bitcode remain intact while `disk/image` routes `libGLVMPlugin.dylib`
+to Apple's `libGLVMPlugin32023.dylib`). Entries with `"operation": "Remove System Volume"` delete
+incompatible stock bundles on the offline System volume (reporting `removed` only when at least one
+target existed), and optional `symbol_rebinds` entries rebind undefined Mach-O kext symbols in place
 and ad-hoc re-sign the bundle (used by `profiles/mbp82.json` to rebind High Sierra
 `IOAcceleratorFamily2.kext`'s `__ZN9IOSurface19getIndexedTimestampEy` to Tahoe
 `IOSurface.kext`'s `const`-qualified `__ZNK9IOSurface19getIndexedTimestampEy`). `lib/` holds OCLP's own volume and file-operation code, ported with local imports
