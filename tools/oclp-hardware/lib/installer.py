@@ -189,6 +189,25 @@ def rebind_kext_symbol(bundle, executable_rel, old_sym, new_sym, owner='root:whe
     return status
 
 
+
+def route_nonmetal_glvm_plugin(system, owner='root:wheel'):
+    """Route OpenGL.framework libGLVMPlugin.dylib to Tahoe's platform-signed libGLVMPlugin32023.dylib
+    when Mojave 10.14.x OpenGL.framework is merged onto Darwin 27 (breaks hardlinks safely)."""
+    libs = Path(system) / 'System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries'
+    src = libs / 'libGLVMPlugin32023.dylib'
+    dst = libs / 'libGLVMPlugin.dylib'
+    if not src.is_file() or src.is_symlink():
+        return False
+    tmp = libs / '.libGLVMPlugin.dylib.hao'
+    if tmp.exists() or tmp.is_symlink():
+        tmp.unlink()
+    shutil.copy2(src, tmp)
+    tmp.chmod(0o755)
+    subprocess.run(['/usr/sbin/chown', owner, str(tmp)], check=True)
+    os.replace(tmp, dst)
+    return True
+
+
 def apply(artifact, system, data, owner='root:wheel'):
     artifact, system, data = (Path(path).resolve() for path in (artifact, system, data))
     if system == Path('/') or data == Path('/'):
@@ -216,6 +235,9 @@ def apply(artifact, system, data, owner='root:wheel'):
         source = artifact/'payload'/entry['support_package_relative_path']
         helpers['install_new_file'](str(source.parent), str(destination.parent), source.name, entry['operation'])
         installed.append(entry['destination'])
+    if any(e.get('destination') == '/System/Library/Frameworks/OpenGL.framework' and
+           str(e.get('source_version', '')).startswith('10.14.') for e in profile['entries']):
+        route_nonmetal_glvm_plugin(system, owner=owner)
     rebound = []
     for spec in profile.get('symbol_rebinds', ()):
         bundle = system/spec['bundle'].lstrip('/')

@@ -5,14 +5,19 @@ import plistlib
 import shutil
 import sys
 
-NV_APPLE_GUID = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
-NV_MUX_GUID   = "FA4CE28D-B62F-4C99-9CC3-6815686E30F9"
-WIFI_PCI_PATH = "PciRoot(0x0)/Pci(0x1c,0x1)/Pci(0x0,0x0)"
-DGPU_PCI_PATH = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)"
-IGPU_PCI_PATH = "PciRoot(0x0)/Pci(0x2,0x0)"
-MBP82_BOOT_ARGS = ("-crypt_force_avx", "-no_compat_check", "dart=0")
+NV_APPLE_GUID     = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+NV_MUX_GUID       = "FA4CE28D-B62F-4C99-9CC3-6815686E30F9"
+WIFI_PCI_PATH     = "PciRoot(0x0)/Pci(0x1c,0x1)/Pci(0x0,0x0)"
+DGPU_PCI_PATH     = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)"
+DGPU_HDA_PCI_PATH = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x1)"
+IGPU_PCI_PATH     = "PciRoot(0x0)/Pci(0x2,0x0)"
+MBP82_BOOT_ARGS   = ("-crypt_force_avx", "-no_compat_check", "dart=0")
 
-IGPU_BOOTKC_BLOCKS = ['com.apple.driver.AppleMuxControl', 'com.apple.driver.AGDCBacklightControl', 'com.apple.driver.AppleBacklight']
+IGPU_BOOTKC_BLOCKS = [
+    "com.apple.driver.AppleMuxControl",
+    "com.apple.driver.AGDCBacklightControl",
+    "com.apple.driver.AppleBacklight",
+]
 DGPU_BOOTKC_BLOCKS = ["com.apple.driver.AppleMuxControl"]
 ALL_MANAGED_BLOCKS = set(IGPU_BOOTKC_BLOCKS) | set(DGPU_BOOTKC_BLOCKS) | {
     "com.apple.kext.AMDRadeonX3000",
@@ -27,6 +32,46 @@ DISABLED_GPU_PROPS = {
     "name": "Dortania Disabled Card",
 }
 DISABLED_GPU_DEL = ["class-code", "device-id", "IOName", "name"]
+
+IGPU_DUALLINK_PROPS = {
+    "AAPL00,IgnoreConnection": bytes.fromhex("00000000"),
+    "AAPL00,DualLink": bytes.fromhex("01000000"),
+}
+IGPU_DUALLINK_DEL = [
+    "AAPL,snb-platform-id",
+    "AAPL00,IgnoreConnection",
+    "AAPL00,DualLink",
+]
+
+IGPU_DEMUX_BLOCKER_PLIST = {
+    "CFBundleDevelopmentRegion": "English",
+    "CFBundleIdentifier": "org.hao.IGPUDemuxBlocker",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "IGPUDemuxBlocker",
+    "CFBundlePackageType": "KEXT",
+    "CFBundleShortVersionString": "1.0.0",
+    "CFBundleSignature": "????",
+    "CFBundleVersion": "1.0.0",
+    "IOKitPersonalities": {
+        "BlockAppleMuxControl": {
+            "CFBundleIdentifier": "com.apple.kpi.iokit",
+            "IOClass": "IOService",
+            "IOMatchCategory": "AppleMuxControl",
+            "IONameMatch": "GMUX",
+            "IOProbeScore": 100000,
+            "IOProviderClass": "IOACPIPlatformDevice",
+        },
+        "BlockBacklightACPI": {
+            "CFBundleIdentifier": "com.apple.kpi.iokit",
+            "IOClass": "IOService",
+            "IOMatchCategory": "IODisplayParameters",
+            "IONameMatch": "backlight",
+            "IOProbeScore": 100000,
+            "IOProviderClass": "IOACPIPlatformDevice",
+        },
+    },
+    "OSBundleRequired": "Root",
+}
 
 MBP82_PATCHES = [
     {
@@ -91,9 +136,10 @@ def remove_legacy_demux_artifacts(esp: Path, cfg: dict) -> None:
     ssdt = esp / "EFI/OC/ACPI/SSDT-DGPU.aml"
     if ssdt.exists():
         ssdt.unlink()
-    wake = esp / "EFI/OC/Kexts/AMDGPUWakeHandler.kext"
-    if wake.exists():
-        shutil.rmtree(wake)
+    for kname in ("AMDGPUWakeHandler.kext", "IGPUDemuxBlocker.kext"):
+        kp = esp / "EFI/OC/Kexts" / kname
+        if kp.exists():
+            shutil.rmtree(kp)
     cfg.setdefault("ACPI", {})["Add"] = [
         a for a in cfg.get("ACPI", {}).get("Add", []) if a.get("Path") != "SSDT-DGPU.aml"
     ]
@@ -101,7 +147,8 @@ def remove_legacy_demux_artifacts(esp: Path, cfg: dict) -> None:
         p for p in cfg.get("ACPI", {}).get("Patch", []) if p.get("Comment") != "_INI to XINI"
     ]
     cfg.setdefault("Kernel", {})["Add"] = [
-        k for k in cfg.get("Kernel", {}).get("Add", []) if k.get("BundlePath") != "AMDGPUWakeHandler.kext"
+        k for k in cfg.get("Kernel", {}).get("Add", [])
+        if k.get("BundlePath") not in ("AMDGPUWakeHandler.kext", "IGPUDemuxBlocker.kext")
     ]
 
 
@@ -157,6 +204,11 @@ def apply_exclusive_gpu_mode(cfg: dict, esp: Path, mode: str) -> None:
     if "gpu-policy" not in nv_app_del:
         nv_app_del.append("gpu-policy")
 
+    args = [a for a in nv_app_add.get("boot-args", "").split() if a != "-igpudemux"]
+    if mode == "igpu":
+        args.append("-igpudemux")
+    nv_app_add["boot-args"] = " ".join(args)
+
     dp_add = cfg.setdefault("DeviceProperties", {}).setdefault("Add", {})
     dp_del = cfg.setdefault("DeviceProperties", {}).setdefault("Delete", {})
 
@@ -166,20 +218,36 @@ def apply_exclusive_gpu_mode(cfg: dict, esp: Path, mode: str) -> None:
     ]
 
     if mode == "igpu":
-        nv_mux_add["gpu-power-prefs"] = b"\x01\x00\x00\x00"
-        nv_app_add["gpu-policy"] = b"\x00"
-        dp_add.pop(IGPU_PCI_PATH, None)
-        dp_del.pop(IGPU_PCI_PATH, None)
+        nv_mux_add["gpu-power-prefs"] = bytes.fromhex("01000000")
+        nv_app_add["gpu-policy"] = bytes.fromhex("00")
+        dp_add[IGPU_PCI_PATH] = dict(IGPU_DUALLINK_PROPS)
+        dp_del[IGPU_PCI_PATH] = list(IGPU_DUALLINK_DEL)
         dp_add[DGPU_PCI_PATH] = dict(DISABLED_GPU_PROPS)
         dp_del[DGPU_PCI_PATH] = list(DISABLED_GPU_DEL)
+        dp_add[DGPU_HDA_PCI_PATH] = dict(DISABLED_GPU_PROPS)
+        dp_del[DGPU_HDA_PCI_PATH] = list(DISABLED_GPU_DEL)
+
+        blocker_info = esp / "EFI/OC/Kexts/IGPUDemuxBlocker.kext/Contents/Info.plist"
+        blocker_info.parent.mkdir(parents=True, exist_ok=True)
+        blocker_info.write_bytes(plistlib.dumps(IGPU_DEMUX_BLOCKER_PLIST, fmt=plistlib.FMT_XML, sort_keys=True))
+        cfg.setdefault("Kernel", {}).setdefault("Add", []).append({
+            "Arch": "x86_64",
+            "BundlePath": "IGPUDemuxBlocker.kext",
+            "Comment": "Exclusive igpu mode: claim GMUX and ACPI backlight before AppleMuxControl/AppleBacklight",
+            "Enabled": True,
+            "ExecutablePath": "",
+            "MaxKernel": "",
+            "MinKernel": "20.0.0",
+            "PlistPath": "Contents/Info.plist",
+        })
         want_blocks = IGPU_BOOTKC_BLOCKS
     else:
-        # Proven MBP8,2 dGPU path: keep AppleMuxControl & both PCI nodes active so GMUX hands off
-        # LVDS scanout cleanly from boot.efi, while locking boot NVRAM and PowerManagement GPUSwitch=1 to PEG.
-        nv_mux_add["gpu-power-prefs"] = b"\x00\x00\x00\x00"
-        nv_app_add["gpu-policy"] = b"\x01"
+        nv_mux_add["gpu-power-prefs"] = bytes.fromhex("00000000")
+        nv_app_add["gpu-policy"] = bytes.fromhex("01")
         dp_add.pop(DGPU_PCI_PATH, None)
         dp_del.pop(DGPU_PCI_PATH, None)
+        dp_add.pop(DGPU_HDA_PCI_PATH, None)
+        dp_del.pop(DGPU_HDA_PCI_PATH, None)
         dp_add.pop(IGPU_PCI_PATH, None)
         dp_del.pop(IGPU_PCI_PATH, None)
         want_blocks = []

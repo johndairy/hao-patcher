@@ -710,7 +710,7 @@
   "nonmetal_accel_fix": {
    "class": "ours",
    "producer": "patches/golden-gate-nonmetal-accel-fix/build/make",
-   "reason": "NonMetalAccelFix.kext v1.0.9 Lilu plugin compiled from patches/golden-gate-nonmetal-accel-fix/build",
+   "reason": "NonMetalAccelFix.kext v1.0.14 Lilu plugin compiled from patches/golden-gate-nonmetal-accel-fix/build",
    "include": [
     "NonMetalAccelFix.kext"
    ],

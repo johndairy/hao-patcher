@@ -1,3 +1,8 @@
+#include <Headers/kern_mach.hpp>
+#include <Headers/kern_util.hpp>
+#include <IOKit/IOLocks.h>
+#include <kern/thread.h>
+#include <libkern/c++/OSData.h>
 #include <Headers/kern_api.hpp>
 #include <Headers/kern_patcher.hpp>
 #include <Headers/kern_util.hpp>
@@ -58,6 +63,191 @@ static int sErrSurfRel      = -1;
 static int sErrHdMemD1      = -1;
 static int sErrHdMemD2      = -1;
 static int sErrHdPlane1     = -1;
+static int sErrHdDCC        = -1;
+static int sErrSurfPDU      = -1;
+static int sErrDevCachePDU  = -1;
+static int sErrSnbBootDisp  = -1;
+static int sErrSnbPipeGuard = -1;
+static int sReentPduHits    = 0;
+static int sDualLinkReady   = 0;
+static bool sEnableIGPUDemux = false;
+static bool sGmuxBlanked     = false;
+static int sGmuxDemuxRuns    = 0;
+static int sVtablePwrSlot    = -1;
+static uint32_t sSavedGmuxBL = 0;
+
+using FlushProcCachesFn = void (*)(void *);
+static FlushProcCachesFn origFlushProcCaches = nullptr;
+
+struct ActiveDCCSlot {
+  thread_t tid;
+  void *surf;
+};
+static ActiveDCCSlot sActiveDCC[32] = {};
+
+static int enterDeviceCacheCallback(void *surf) {
+  if (!surf) return -1;
+  thread_t me = current_thread();
+  for (int i = 0; i < 32; i++) {
+    thread_t expected = nullptr;
+    if (__atomic_compare_exchange_n(&sActiveDCC[i].tid, &expected, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+      __atomic_store_n(&sActiveDCC[i].surf, surf, __ATOMIC_RELEASE);
+      return i;
+    }
+  }
+  return -1;
+}
+
+static void leaveDeviceCacheCallback(int slot) {
+  if (slot < 0 || slot >= 32) return;
+  __atomic_store_n(&sActiveDCC[slot].surf, nullptr, __ATOMIC_RELEASE);
+  __atomic_store_n(&sActiveDCC[slot].tid, nullptr, __ATOMIC_RELEASE);
+}
+
+static bool isInDeviceCacheCallback(void *surf) {
+  if (!surf) return false;
+  thread_t me = current_thread();
+  for (int i = 0; i < 32; i++) {
+    if (__atomic_load_n(&sActiveDCC[i].tid, __ATOMIC_ACQUIRE) == me &&
+        __atomic_load_n(&sActiveDCC[i].surf, __ATOMIC_ACQUIRE) == surf) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static uint32_t hookedSurfProcessorDataUpdated(void *surf, bool arg1, bool incSeed) {
+  if (!surf) return 0;
+  auto *base = static_cast<uint8_t *>(surf);
+  IOLock *lck = *reinterpret_cast<IOLock **>(base + 0x50);
+  bool didLock = false;
+  if (lck) {
+    if (isInDeviceCacheCallback(surf)) {
+      if (IOLockTryLock(lck)) {
+        didLock = true;
+      } else {
+        __atomic_add_fetch(&sReentPduHits, 1, __ATOMIC_RELAXED);
+      }
+    } else {
+      IOLockLock(lck);
+      didLock = true;
+    }
+  }
+  uint32_t seed = 0;
+  uint8_t *sharedRW = *reinterpret_cast<uint8_t **>(base + 0x178);
+  if (sharedRW) {
+    auto *seedPtr = reinterpret_cast<uint32_t *>(sharedRW + 0x0c);
+    if (incSeed) {
+      seed = __atomic_add_fetch(seedPtr, 1U, __ATOMIC_SEQ_CST);
+    } else {
+      seed = __atomic_load_n(seedPtr, __ATOMIC_SEQ_CST);
+    }
+  }
+  auto *flagsPtr = reinterpret_cast<uint32_t *>(base + 0x3d8);
+  const uint32_t mask = (static_cast<uint32_t>(arg1 ? 1U : 0U) << 4) | 0x0CU;
+  __atomic_or_fetch(flagsPtr, mask, __ATOMIC_SEQ_CST);
+  if (didLock) {
+    IOLockUnlock(lck);
+  }
+  return seed;
+}
+
+static void hookedDevCacheProcessorDataUpdated(void *cache, bool requireFlush) {
+  if (!cache) return;
+  void *surf = *reinterpret_cast<void **>(static_cast<uint8_t *>(cache) + 0x10);
+  if (!surf) return;
+  (void)hookedSurfProcessorDataUpdated(surf, requireFlush, false);
+  if (requireFlush && origFlushProcCaches && !isInDeviceCacheCallback(surf)) {
+    origFlushProcCaches(surf);
+  }
+}
+
+static bool hasExactPrologue(mach_vm_address_t addr, const uint8_t *expected, size_t len) {
+  if (addr < 0xffffff0000000000ULL) return false;
+  const uint8_t *p = reinterpret_cast<const uint8_t *>(addr);
+  for (size_t i = 0; i < len; i++) {
+    if (p[i] != expected[i]) return false;
+  }
+  return true;
+}
+
+static inline void gmuxOutB(uint16_t port, uint8_t val) {
+  __asm__ volatile("outb %0, %1" : : "a"(val), "Nd"(port));
+}
+static inline uint8_t gmuxInB(uint16_t port) {
+  uint8_t val;
+  __asm__ volatile("inb %1, %0" : "=a"(val) : "Nd"(port));
+  return val;
+}
+static inline void gmuxPost() {
+  (void)gmuxInB(0x704);
+  (void)gmuxInB(0x704);
+}
+static inline bool gmuxPresent() {
+  uint8_t v0 = gmuxInB(0x704);
+  uint8_t v1 = gmuxInB(0x705);
+  uint8_t v2 = gmuxInB(0x706);
+  return !(v0 == 0xFF && v1 == 0xFF && v2 == 0xFF);
+}
+static inline uint32_t gmuxRead24(uint16_t basePort) {
+  uint32_t b0 = gmuxInB(basePort);
+  uint32_t b1 = gmuxInB(basePort + 1);
+  uint32_t b2 = gmuxInB(basePort + 2);
+  (void)gmuxInB(basePort + 3);
+  return (b0 | (b1 << 8) | (b2 << 16)) & 0x00FFFFFFU;
+}
+static inline void gmuxWriteBrightness24(uint32_t br) {
+  br &= 0x00FFFFFFU;
+  gmuxOutB(0x774, static_cast<uint8_t>(br & 0xFFU));
+  gmuxOutB(0x775, static_cast<uint8_t>((br >> 8) & 0xFFU));
+  gmuxOutB(0x776, static_cast<uint8_t>((br >> 16) & 0xFFU));
+  gmuxOutB(0x777, 0x00);
+  gmuxPost();
+}
+static void gmuxCaptureBrightness() {
+  if (!gmuxPresent()) return;
+  uint32_t cur = gmuxRead24(0x774);
+  uint32_t maxB = gmuxRead24(0x770);
+  if (!sGmuxBlanked && cur != 0 && cur != 0x00FFFFFFU) {
+    sSavedGmuxBL = cur;
+  } else if (sSavedGmuxBL == 0) {
+    sSavedGmuxBL = (maxB != 0 && maxB != 0x00FFFFFFU) ? ((maxB * 3U) / 4U) : 0x0007FFU;
+    if (sSavedGmuxBL == 0) sSavedGmuxBL = 0x0007FFU;
+  }
+}
+static void gmuxBlankBacklight(const char *stage) {
+  if (!sEnableIGPUDemux || !gmuxPresent()) return;
+  gmuxCaptureBrightness();
+  gmuxWriteBrightness24(0);
+  sGmuxBlanked = true;
+  IOLog("nonmetal-accel: gmux backlight OFF (%s) saved=0x%x\n", stage, sSavedGmuxBL);
+}
+static void gmuxRouteDDCOnly(const char *stage) {
+  if (!sEnableIGPUDemux || !gmuxPresent()) return;
+  gmuxCaptureBrightness();
+  gmuxOutB(0x728, 0x01);
+  gmuxPost();
+  IOLog("nonmetal-accel: gmux DDC->IGD (%s) ddc=%u disp=%u bl=0x%x/0x%x\n",
+        stage, gmuxInB(0x728), gmuxInB(0x710), gmuxRead24(0x774), gmuxRead24(0x770));
+}
+static void gmuxRouteDisplayToIGD(const char *stage, bool forceUnblank) {
+  if (!sEnableIGPUDemux || !gmuxPresent()) return;
+  gmuxCaptureBrightness();
+  gmuxOutB(0x728, 0x01);
+  gmuxPost();
+  gmuxOutB(0x710, 0x02);
+  gmuxPost();
+  gmuxOutB(0x740, 0x02);
+  gmuxPost();
+  uint32_t nowBL = gmuxRead24(0x774);
+  if ((forceUnblank || sGmuxBlanked || nowBL == 0 || nowBL == 0x00FFFFFFU) && sSavedGmuxBL != 0) {
+    gmuxWriteBrightness24(sSavedGmuxBL);
+    sGmuxBlanked = false;
+  }
+  sGmuxDemuxRuns++;
+  IOLog("nonmetal-accel: gmux Display->IGD (%s) ddc=%u disp=%u bl=0x%x slot=%d runs=%d\n",
+        stage, gmuxInB(0x728), gmuxInB(0x710), gmuxRead24(0x774), sVtablePwrSlot, sGmuxDemuxRuns);
+}
 
 static int sUnmappedRootHits = 0;
 static int sUnmappedSurfHits = 0;
@@ -95,10 +285,10 @@ static void publishStatus() {
   if (!IOService::getResourceService()) return;
   char buf[512];
   snprintf(buf, sizeof(buf),
-           "NonMetalAccelFix v1.0.9 rootVT=%d surfVT=%d setPurg=%d flushPC=%d copyVal=%d dispCast=%d "
+           "NonMetalAccelFix v1.0.14 rootVT=%d surfVT=%d setPurg=%d flushPC=%d copyVal=%d dispCast=%d "
            "rStart=%d sInit=%d ioaP1=%d ioaP2=%d ioaS1=%d ioaS2=%d ioaMD1=%d ioaMD2=%d "
-           "id1=%d id2=%d id3=%d dcc=%d amd1=%d amd2=%d hdMD1=%d hdMD2=%d hdP1=%d updLim=%d surfRel=%d sysctlReg=%d "
-           "synth=%d unmapR=%d(0x%x) unmapS=%d(0x%x)",
+           "id1=%d id2=%d id3=%d dcc=%d amd1=%d amd2=%d hdMD1=%d hdMD2=%d hdP1=%d hdDCC=%d pdu=%d/%d snbBD=%d snbPG=%d dl=%d updLim=%d surfRel=%d sysctlReg=%d "
+           "synth=%d reent=%d gmux=%d vt=%d unmapR=%d(0x%x) unmapS=%d(0x%x)",
            sRootVtableReady ? 1 : 0,
            sSurfVtableReady ? 1 : 0,
            sErrSetPurg, sErrFlushPC, sErrCopyVal, sErrDispCast,
@@ -107,9 +297,12 @@ static void publishStatus() {
            sErrIoaShared1, sErrIoaShared2,
            sErrIoaMemD1, sErrIoaMemD2,
            sErrIoaSurfID1, sErrIoaSurfID2, sErrIoaSurfID3, sErrIoaCacheCtrl,
-           sErrAmd1, sErrAmd2, sErrHdMemD1, sErrHdMemD2, sErrHdPlane1, sErrUpdLim, sErrSurfRel,
+           sErrAmd1, sErrAmd2, sErrHdMemD1, sErrHdMemD2, sErrHdPlane1, sErrHdDCC, sErrSurfPDU, sErrDevCachePDU, sErrSnbBootDisp, sErrSnbPipeGuard, sDualLinkReady, sErrUpdLim, sErrSurfRel,
            sSysctlRegistered ? 1 : 0,
            sSynthPropsHits,
+           sReentPduHits,
+           sGmuxDemuxRuns,
+           sVtablePwrSlot,
            sUnmappedRootHits, static_cast<unsigned>(sLastUnmappedRoot),
            sUnmappedSurfHits, static_cast<unsigned>(sLastUnmappedSurf));
   if (auto *s = OSString::withCString(buf)) {
@@ -253,12 +446,16 @@ static const char *pathAMD3000[] {
 static const char *pathHD3000[] {
   "/System/Library/Extensions/AppleIntelHD3000Graphics.kext/Contents/MacOS/AppleIntelHD3000Graphics"
 };
+static const char *pathSNBFB[] {
+  "/System/Library/Extensions/AppleIntelSNBGraphicsFB.kext/Contents/MacOS/AppleIntelSNBGraphicsFB"
+};
 
 enum KextIdx : size_t {
   kIdxIOSurface = 0,
   kIdxIOAccel2  = 1,
   kIdxAMD3000   = 2,
   kIdxHD3000    = 3,
+  kIdxSNBFB     = 4,
 };
 
 static KernelPatcher::KextInfo kextList[] {
@@ -269,6 +466,8 @@ static KernelPatcher::KextInfo kextList[] {
   { "com.apple.kext.AMDRadeonX3000", pathAMD3000, arrsize(pathAMD3000),
     {true}, {}, KernelPatcher::KextInfo::Unloaded },
   { "com.apple.driver.AppleIntelHD3000Graphics", pathHD3000, arrsize(pathHD3000),
+    {true}, {}, KernelPatcher::KextInfo::Unloaded },
+  { "com.apple.driver.AppleIntelSNBGraphicsFB", pathSNBFB, arrsize(pathSNBFB),
     {true}, {}, KernelPatcher::KextInfo::Unloaded },
 };
 
@@ -391,6 +590,26 @@ static void patchIOSurface(KernelPatcher &patcher, size_t idx) {
     origSurfInit4 = reinterpret_cast<SurfInit4Fn>(
       patcher.routeFunctionLong(fnSurfInit4, reinterpret_cast<mach_vm_address_t>(hookedSurfInit4), true, true));
     sErrSurfInit4 = static_cast<int>(patcher.getError());
+    patcher.clearError();
+  }
+
+  origFlushProcCaches = isKernelPtr(fnFlushPC) ? reinterpret_cast<FlushProcCachesFn>(fnFlushPC) : nullptr;
+  static const uint8_t kPrologueSurfPDU[16] = { 0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56, 0x53, 0x50, 0x41, 0x89, 0xD7, 0x41, 0x89, 0xF6 };
+  static const uint8_t kPrologueDevCachePDU[17] = { 0x55, 0x48, 0x89, 0xE5, 0x41, 0x56, 0x53, 0x41, 0x89, 0xF6, 0x48, 0x89, 0xFB, 0x48, 0x8B, 0x7F, 0x10 };
+
+  auto fnSurfPDU = resolveOrLog(patcher, idx, "__ZN9IOSurface20processorDataUpdatedEbb");
+  if (hasExactPrologue(fnSurfPDU, kPrologueSurfPDU, sizeof(kPrologueSurfPDU))) {
+    patcher.clearError();
+    patcher.routeFunctionLong(fnSurfPDU, reinterpret_cast<mach_vm_address_t>(hookedSurfProcessorDataUpdated), false, true);
+    sErrSurfPDU = static_cast<int>(patcher.getError());
+    patcher.clearError();
+  }
+
+  auto fnDevCachePDU = resolveOrLog(patcher, idx, "__ZN20IOSurfaceDeviceCache20processorDataUpdatedEb");
+  if (hasExactPrologue(fnDevCachePDU, kPrologueDevCachePDU, sizeof(kPrologueDevCachePDU))) {
+    patcher.clearError();
+    patcher.routeFunctionLong(fnDevCachePDU, reinterpret_cast<mach_vm_address_t>(hookedDevCacheProcessorDataUpdated), false, true);
+    sErrDevCachePDU = static_cast<int>(patcher.getError());
     patcher.clearError();
   }
 
@@ -557,7 +776,18 @@ static void patchAMD3000(KernelPatcher &patcher, size_t) {
   publishStatus();
 }
 
-static void patchHD3000(KernelPatcher &patcher, size_t) {
+using HD3000DeviceCacheControlFn = uint64_t (*)(void *, void *, uint32_t, uint64_t, uint64_t);
+static HD3000DeviceCacheControlFn origHD3000DeviceCacheControl = nullptr;
+
+static uint64_t hookedHD3000DeviceCacheControl(void *that, void *cache, uint32_t cmd, uint64_t a1, uint64_t a2) {
+  void *surf = cache ? *reinterpret_cast<void **>(static_cast<uint8_t *>(cache) + 0x10) : nullptr;
+  int slot = enterDeviceCacheCallback(surf);
+  uint64_t ret = origHD3000DeviceCacheControl ? origHD3000DeviceCacheControl(that, cache, cmd, a1, a2) : 0;
+  leaveDeviceCacheCallback(slot);
+  return ret;
+}
+
+static void patchHD3000(KernelPatcher &patcher, size_t idx) {
   if (sPatchedHD3000) return;
 
   swapExistingGRoot("patchHD3000");
@@ -599,7 +829,261 @@ static void patchHD3000(KernelPatcher &patcher, size_t) {
   sErrHdPlane1 = static_cast<int>(patcher.getError());
   patcher.clearError();
 
+  static const uint8_t kPrologueHD3000DCC[14] = { 0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x53, 0x4C, 0x89, 0xC3 };
+  auto fnHdDCC = resolveOrLog(patcher, idx, "__ZN18IOIntelAccelerator18deviceCacheControlEP20IOSurfaceDeviceCachejyy");
+  if (hasExactPrologue(fnHdDCC, kPrologueHD3000DCC, sizeof(kPrologueHD3000DCC))) {
+    patcher.clearError();
+    origHD3000DeviceCacheControl = reinterpret_cast<HD3000DeviceCacheControlFn>(
+      patcher.routeFunctionLong(fnHdDCC, reinterpret_cast<mach_vm_address_t>(hookedHD3000DeviceCacheControl), true, true));
+    sErrHdDCC = static_cast<int>(patcher.getError());
+    patcher.clearError();
+  }
+
   sPatchedHD3000 = true;
+  publishStatus();
+}
+
+
+static bool sPatchedSNBFB = false;
+using SNBStartFn          = bool (*)(void *, IOService *);
+using SNBLightUpLVDSFn    = IOReturn (*)(void *, int, const void *, void *);
+using SNBSetPowerStateFn  = IOReturn (*)(void *, unsigned long, IOService *);
+using FBDoSetPowerStateFn = IOReturn (*)(void *, uint32_t);
+using SNBHwSetPanelPwrFn  = IOReturn (*)(void *, uint32_t, uint32_t);
+
+static SNBStartFn origSNBFBStart                 = nullptr;
+static SNBLightUpLVDSFn origSNBLightUpLVDS       = nullptr;
+static SNBStartFn origSNBUserClientStart         = nullptr;
+static SNBSetPowerStateFn origSNBSetPowerState   = nullptr;
+static FBDoSetPowerStateFn origFBDoSetPowerState = nullptr;
+static SNBHwSetPanelPwrFn origSNBHwSetPanelPwr   = nullptr;
+
+static void *safeGetFBFromPipe(void *that, uint32_t pipe) {
+  if (!that) return nullptr;
+  const auto *base = static_cast<const uint8_t *>(that);
+  uint8_t numPipes = base[0x9b1];
+  if (numPipes == 0 || numPipes > 4) numPipes = 2;
+  if (pipe >= numPipes) return nullptr;
+  void * const *pipeArr = *reinterpret_cast<void * const * const *>(base + 0x970);
+  return pipeArr ? pipeArr[pipe] : nullptr;
+}
+
+static void ensureDualLinkProperty(IOService *provider) {
+  if (!provider) return;
+  OSData *dlData = OSDynamicCast(OSData, provider->getProperty("AAPL00,DualLink"));
+  if (dlData && dlData->getLength() >= 4 && *static_cast<const uint32_t *>(dlData->getBytesNoCopy()) != 0) {
+    sDualLinkReady = 1;
+    return;
+  }
+  if (sEnableIGPUDemux) {
+    const uint32_t one = 1;
+    if (OSData *synth = OSData::withBytes(&one, sizeof(one))) {
+      provider->setProperty("AAPL00,DualLink", synth);
+      synth->release();
+      sDualLinkReady = 2;
+      IOLog("nonmetal-accel: synthesized AAPL00,DualLink=1 on IGPU\n");
+    }
+  }
+}
+
+static bool hookedSNBFBStart(void *that, IOService *provider) {
+  gmuxRouteDDCOnly("snb-pre-start");
+  ensureDualLinkProperty(provider);
+  bool ok = origSNBFBStart ? origSNBFBStart(that, provider) : false;
+  if (ok) {
+    gmuxRouteDDCOnly("snb-post-start");
+    publishStatus();
+  }
+  return ok;
+}
+
+static IOReturn hookedSNBLightUpLVDS(void *that, int fbIdx, const void *timing, void *crtcParams) {
+  gmuxRouteDDCOnly("lvds-pre");
+  IOReturn ret = origSNBLightUpLVDS ? origSNBLightUpLVDS(that, fbIdx, timing, crtcParams) : 0;
+  if (that) {
+    const auto *base = static_cast<const uint8_t *>(that);
+    const uint8_t *mmio = *reinterpret_cast<const uint8_t * const *>(base + 0x1e0);
+    uint32_t pchLvds = mmio ? *reinterpret_cast<volatile const uint32_t *>(mmio + 0xe1180) : 0;
+    IOLog("nonmetal-accel: LightUpLVDS PCH_LVDS=0x%08x dl=%d\n", pchLvds, sDualLinkReady);
+  }
+  gmuxRouteDisplayToIGD("lvds-lit", true);
+  publishStatus();
+  return ret;
+}
+
+static bool hookedSNBUserClientStart(void *that, IOService *provider) {
+  bool ok = origSNBUserClientStart ? origSNBUserClientStart(that, provider) : false;
+  if (ok && !sGmuxBlanked) {
+    gmuxRouteDisplayToIGD("ws-userclient", false);
+    publishStatus();
+  }
+  return ok;
+}
+
+static IOReturn hookedFBDoSetPowerState(void *fb, uint32_t state) {
+  if (sEnableIGPUDemux) {
+    if (state < 2) {
+      gmuxBlankBacklight("fb-do-sleep");
+    } else {
+      gmuxRouteDDCOnly("fb-do-wake-pre");
+    }
+  }
+  IOReturn ret = origFBDoSetPowerState ? origFBDoSetPowerState(fb, state) : 0;
+  if (sEnableIGPUDemux) {
+    if (state < 2) {
+      gmuxBlankBacklight("fb-do-off");
+    } else {
+      gmuxRouteDisplayToIGD("fb-do-on", true);
+    }
+  }
+  return ret;
+}
+
+static IOReturn hookedSNBHwSetPanelPower(void *that, uint32_t powerState, uint32_t displayType) {
+  if (sEnableIGPUDemux && powerState < 2) {
+    gmuxBlankBacklight("panel-pwr-off");
+  }
+  IOReturn ret = origSNBHwSetPanelPwr ? origSNBHwSetPanelPwr(that, powerState, displayType) : 0;
+  if (sEnableIGPUDemux && powerState >= 2) {
+    gmuxRouteDisplayToIGD("panel-pwr-on", true);
+  }
+  return ret;
+}
+
+static IOReturn hookedSNBSetPowerState(void *that, unsigned long state, IOService *dev) {
+  if (sEnableIGPUDemux && state >= 2) {
+    gmuxRouteDDCOnly("snb-pwr-pre");
+  }
+  IOReturn ret = origSNBSetPowerState ? origSNBSetPowerState(that, state, dev) : 0;
+  if (sEnableIGPUDemux) {
+    if (state < 2) {
+      gmuxBlankBacklight("snb-pwr-off");
+    } else {
+      gmuxRouteDisplayToIGD("snb-pwr-on", true);
+    }
+  }
+  return ret;
+}
+
+static void patchSNBFB(KernelPatcher &patcher, size_t idx) {
+  if (sPatchedSNBFB) return;
+  sPatchedSNBFB = true;
+
+  static const uint8_t findBootDisp[19] = {
+    0x80, 0xBB, 0x6C, 0x03, 0x00, 0x00, 0x01,
+    0x75, 0x0A,
+    0x41, 0xC6, 0x87, 0x6C, 0x05, 0x00, 0x00, 0x01,
+    0xEB, 0x0A
+  };
+  static const uint8_t replBootDisp[19] = {
+    0x80, 0xBB, 0x6C, 0x03, 0x00, 0x00, 0x01,
+    0x75, 0x0A,
+    0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+    0xEB, 0x0A
+  };
+  KernelPatcher::LookupPatch bdPatch { &kextList[kIdxSNBFB], findBootDisp, replBootDisp, sizeof(findBootDisp), 1 };
+  patcher.clearError();
+  patcher.applyLookupPatch(&bdPatch);
+  sErrSnbBootDisp = static_cast<int>(patcher.getError());
+  patcher.clearError();
+
+  static const uint8_t kGetFBBytes[20] = {
+    0x55, 0x48, 0x89, 0xE5,
+    0x48, 0x8B, 0x87, 0x70, 0x09, 0x00, 0x00,
+    0x89, 0xF1,
+    0x48, 0x8B, 0x04, 0xC8,
+    0x5D, 0xC3, 0x90
+  };
+  auto fnGetFB = patcher.solveSymbol(idx, "__ZN23AppleIntelSNBGraphicsFB13getFBFromPipeEj");
+  patcher.clearError();
+  if (hasExactPrologue(fnGetFB, kGetFBBytes, sizeof(kGetFBBytes))) {
+    patcher.routeFunctionLong(fnGetFB, reinterpret_cast<mach_vm_address_t>(safeGetFBFromPipe), false, true);
+    sErrSnbPipeGuard = static_cast<int>(patcher.getError());
+    patcher.clearError();
+  }
+
+  if (!sEnableIGPUDemux) {
+    publishStatus();
+    return;
+  }
+
+  gmuxRouteDDCOnly("snb-kextload");
+
+  static const uint8_t kPrologueSNBStart[17] = {
+    0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56,
+    0x41, 0x55, 0x41, 0x54, 0x53, 0x48, 0x83, 0xEC, 0x28
+  };
+  static const uint8_t kPrologueLightUpLVDS[14] = {
+    0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56,
+    0x41, 0x54, 0x53, 0x49, 0x89, 0xCE
+  };
+  static const uint8_t kPrologueUCStart[16] = {
+    0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56,
+    0x53, 0x50, 0x48, 0x89, 0xF3, 0x49, 0x89, 0xFF
+  };
+  static const uint8_t kPrologueFBDoSetPwr[15] = { 0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x53, 0x48, 0x83, 0xEC, 0x10 };
+  static const uint8_t kPrologueHwPanelPwr[16] = { 0x55, 0x48, 0x89, 0xE5, 0x41, 0x57, 0x41, 0x56, 0x53, 0x48, 0x83, 0xEC, 0x18, 0x41, 0x89, 0xD6 };
+
+  auto fnStart = patcher.solveSymbol(idx, "__ZN23AppleIntelSNBGraphicsFB5startEP9IOService");
+  patcher.clearError();
+  if (hasExactPrologue(fnStart, kPrologueSNBStart, sizeof(kPrologueSNBStart))) {
+    origSNBFBStart = reinterpret_cast<SNBStartFn>(
+      patcher.routeFunctionLong(fnStart, reinterpret_cast<mach_vm_address_t>(hookedSNBFBStart), true, true));
+    patcher.clearError();
+  }
+
+  auto fnLVDS = patcher.solveSymbol(
+    idx, "__ZN23AppleIntelSNBGraphicsFB11LightUpLVDSEiPK29IODetailedTimingInformationV2PNS_10CRTCParamsE");
+  patcher.clearError();
+  if (hasExactPrologue(fnLVDS, kPrologueLightUpLVDS, sizeof(kPrologueLightUpLVDS))) {
+    origSNBLightUpLVDS = reinterpret_cast<SNBLightUpLVDSFn>(
+      patcher.routeFunctionLong(fnLVDS, reinterpret_cast<mach_vm_address_t>(hookedSNBLightUpLVDS), true, true));
+    patcher.clearError();
+  }
+
+  auto fnUCStart = patcher.solveSymbol(idx, "__ZN20AppleSNBFBUserClient5startEP9IOService");
+  patcher.clearError();
+  if (hasExactPrologue(fnUCStart, kPrologueUCStart, sizeof(kPrologueUCStart))) {
+    origSNBUserClientStart = reinterpret_cast<SNBStartFn>(
+      patcher.routeFunctionLong(fnUCStart, reinterpret_cast<mach_vm_address_t>(hookedSNBUserClientStart), true, true));
+    patcher.clearError();
+  }
+
+  auto fnFbDoPwr = patcher.solveSymbol(idx, "__ZN21AppleIntelFramebuffer15doSetPowerStateEj");
+  patcher.clearError();
+  if (hasExactPrologue(fnFbDoPwr, kPrologueFBDoSetPwr, sizeof(kPrologueFBDoSetPwr))) {
+    origFBDoSetPowerState = reinterpret_cast<FBDoSetPowerStateFn>(
+      patcher.routeFunctionLong(fnFbDoPwr, reinterpret_cast<mach_vm_address_t>(hookedFBDoSetPowerState), true, true));
+    patcher.clearError();
+  }
+
+  auto fnPanelPwr = patcher.solveSymbol(idx, "__ZN23AppleIntelSNBGraphicsFB15hwSetPanelPowerEjj");
+  patcher.clearError();
+  if (hasExactPrologue(fnPanelPwr, kPrologueHwPanelPwr, sizeof(kPrologueHwPanelPwr))) {
+    origSNBHwSetPanelPwr = reinterpret_cast<SNBHwSetPanelPwrFn>(
+      patcher.routeFunctionLong(fnPanelPwr, reinterpret_cast<mach_vm_address_t>(hookedSNBHwSetPanelPower), true, true));
+    patcher.clearError();
+  }
+
+  auto fnCtlPwr = patcher.solveSymbol(idx, "__ZN23AppleIntelSNBGraphicsFB13setPowerStateEmP9IOService");
+  patcher.clearError();
+  auto symZtv = patcher.solveSymbol(idx, "__ZTV23AppleIntelSNBGraphicsFB");
+  patcher.clearError();
+  if (isKernelPtr(fnCtlPwr) && isKernelPtr(symZtv)) {
+    auto *vt = reinterpret_cast<mach_vm_address_t *>(symZtv);
+    for (int i = 2; i < 260; i++) {
+      if (vt[i] == fnCtlPwr) {
+        origSNBSetPowerState = reinterpret_cast<SNBSetPowerStateFn>(fnCtlPwr);
+        if (MachInfo::setKernelWriting(true, KernelPatcher::kernelWriteLock) == KERN_SUCCESS) {
+          vt[i] = reinterpret_cast<mach_vm_address_t>(hookedSNBSetPowerState);
+          MachInfo::setKernelWriting(false, KernelPatcher::kernelWriteLock);
+          sVtablePwrSlot = i;
+        }
+        break;
+      }
+    }
+  }
+
   publishStatus();
 }
 
@@ -612,6 +1096,8 @@ static void onKextLoad(void *, KernelPatcher &patcher, size_t index, mach_vm_add
     patchAMD3000(patcher, index);
   } else if (kextList[kIdxHD3000].loadIndex == index) {
     patchHD3000(patcher, index);
+  } else if (kextList[kIdxSNBFB].loadIndex == index) {
+    patchSNBFB(patcher, index);
   }
 }
 
@@ -629,7 +1115,8 @@ PluginConfiguration ADDPR(config) {
   KernelVersion::Monterey,
   static_cast<KernelVersion>(30),
   []() {
-    IOLog("nonmetal-accel: NonMetalAccelFix v1.0.9 starting\n");
+    sEnableIGPUDemux = checkKernelArgument("-igpudemux");
+    IOLog("nonmetal-accel: NonMetalAccelFix v1.0.14 starting (igpudemux=%d)\n", sEnableIGPUDemux ? 1 : 0);
     publishStatus();
     lilu.onKextLoadForce(kextList, arrsize(kextList), onKextLoad, nullptr);
   }
