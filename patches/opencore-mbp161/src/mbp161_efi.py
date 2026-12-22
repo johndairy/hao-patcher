@@ -16,26 +16,47 @@ WANTED_OCLP_KEXTS = (
 )
 
 
-def extract_kext_from_oclp_tar(oclp_tar: Path, bundle_name: str, dst_kexts: Path) -> None:
+def extract_kext_from_oclp_source(oclp_src: Path, bundle_name: str, dst_kexts: Path) -> None:
     stem = bundle_name.removesuffix(".kext")
     dst = dst_kexts / bundle_name
     if dst.exists():
         shutil.rmtree(dst)
-    if oclp_tar.is_dir() and (oclp_tar / "oclp-source.tar").is_file():
-        oclp_tar = oclp_tar / "oclp-source.tar"
-    with tarfile.open(oclp_tar) as tf:
-        zmembers = [
-            m for m in tf.getmembers()
-            if m.isfile() and "/Kexts/" in m.name and Path(m.name).name.startswith(stem + "-") and m.name.endswith(".zip")
+    zraw = None
+    if oclp_src.is_dir() and (oclp_src / "oclp-source.tar").is_file():
+        oclp_src = oclp_src / "oclp-source.tar"
+    if oclp_src.is_file():
+        with tarfile.open(oclp_src) as tf:
+            zmembers = [
+                m for m in tf.getmembers()
+                if m.isfile()
+                and "/Kexts/" in m.name
+                and not Path(m.name).name.startswith("._")
+                and Path(m.name).name.startswith(stem + "-")
+                and m.name.endswith(".zip")
+            ]
+            if not zmembers:
+                raise FileNotFoundError(f"{bundle_name} zip not found in {oclp_src}")
+            rel_members = [m for m in zmembers if "RELEASE" in Path(m.name).name.upper()]
+            chosen = sorted(rel_members or zmembers, key=lambda m: m.name)[-1]
+            zraw = tf.extractfile(chosen).read()
+    elif oclp_src.is_dir():
+        zhits = [
+            p for p in oclp_src.rglob(f"Kexts/{stem}-*.zip")
+            if not p.name.startswith("._")
         ]
-        if not zmembers:
-            raise FileNotFoundError(f"{bundle_name} zip not found in {oclp_tar}")
-        zraw = tf.extractfile(sorted(zmembers)[-1]).read()
+        if not zhits:
+            raise FileNotFoundError(f"{bundle_name} zip not found under {oclp_src}")
+        rel_hits = [p for p in zhits if "RELEASE" in p.name.upper()]
+        chosen_p = sorted(rel_hits or zhits, key=lambda p: p.name)[-1]
+        zraw = chosen_p.read_bytes()
+    else:
+        raise FileNotFoundError(f"Missing oclp_source input: {oclp_src}")
+
     with zipfile.ZipFile(io.BytesIO(zraw)) as zf:
         prefix = bundle_name + "/"
         matched = [n for n in zf.namelist() if n.startswith(prefix) and not n.endswith("/")]
         if not matched:
-            raise FileNotFoundError(f"{bundle_name} bundle missing inside {zmembers[-1].name}")
+            raise FileNotFoundError(f"{bundle_name} bundle missing inside zip")
         for name in matched:
             rel = Path(name[len(prefix):])
             if any(p.startswith("._") or p == "__MACOSX" for p in rel.parts):
@@ -45,7 +66,7 @@ def extract_kext_from_oclp_tar(oclp_tar: Path, bundle_name: str, dst_kexts: Path
             out.write_bytes(zf.read(name))
 
 
-def apply(esp: Path, oclp_tar: Path) -> None:
+def apply(esp: Path, oclp_src: Path) -> None:
     kexts_dir = esp / "EFI/OC/Kexts"
     kexts_dir.mkdir(parents=True, exist_ok=True)
     for dsym in list(kexts_dir.glob("*.dSYM")):
@@ -60,7 +81,7 @@ def apply(esp: Path, oclp_tar: Path) -> None:
 
     for bundle_name, exe_rel, comment in WANTED_OCLP_KEXTS:
         if not (kexts_dir / bundle_name / "Contents/Info.plist").is_file():
-            extract_kext_from_oclp_tar(oclp_tar, bundle_name, kexts_dir)
+            extract_kext_from_oclp_source(oclp_src, bundle_name, kexts_dir)
         entry = {
             "Arch": "x86_64",
             "BundlePath": bundle_name,
