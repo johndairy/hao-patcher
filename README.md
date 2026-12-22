@@ -1,6 +1,6 @@
 # hao-patcher
 
-For owners of a 2012 13-inch MacBook Pro: run **macOS 27 (Golden Gate)** on it, installed from another Mac over an Ethernet cable or from a USB installer.
+For owners of a 2012 13-inch MacBook Pro or 2011 15-inch MacBook Pro: run **macOS 27 (Golden Gate)** on it, installed from another Mac over an Ethernet cable or from a USB installer.
 
 macOS 27.2.1 (26B131). Developer preview, for a test Mac only.
 
@@ -13,9 +13,9 @@ Gate's ARM-only programs on the Intel CPU.
 
 [Gallery](docs/gallery.md) · [Buy me a coffee](https://buymeacoffee.com/lythka)
 
-### Accelerated Metal on the Intel HD 4000
+### Accelerated Metal on the Intel HD 4000, HD 3000, and Terascale 2
 
-Maps draws its satellite view and 3D buildings with Apple's shader libraries, repaired so the HD 4000's legacy Metal
+*(Only available on HD 4000)* Maps draws its satellite view and 3D buildings with Apple's shader libraries, repaired so the HD 4000's legacy Metal
 compiler accepts them ([src/cache/metallib](src/cache/metallib)). Weather's maps need argument buffers and ASTC textures,
 which that legacy stack lacks; hao-patcher adds both to the shader compiler and the driver
 ([src/shims/argbuf](src/shims/argbuf)):
