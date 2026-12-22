@@ -13,7 +13,7 @@ Gate's ARM-only programs on the Intel CPU.
 
 [Gallery](docs/gallery.md) · [Buy me a coffee](https://buymeacoffee.com/lythka)
 
-### Accelerated Metal on the Intel HD 4000, HD 3000, and Terascale 2
+### Accelerated Metal on the Intel HD 4000. OpenGL Legacy Support on Intel HD 3000 and Terascale 2
 
 *(Only available on HD 4000)* Maps draws its satellite view and 3D buildings with Apple's shader libraries, repaired so the HD 4000's legacy Metal
 compiler accepts them ([src/cache/metallib](src/cache/metallib)). Weather's maps need argument buffers and ASTC textures,
