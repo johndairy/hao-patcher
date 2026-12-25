@@ -1,0 +1,120 @@
+{
+ "revision": 1,
+ "pack": "mbp161",
+ "stage": "oclp-hook",
+ "status": "product",
+ "validated": false,
+ "inputs": [
+  "mbp161_actuator_shim",
+  "mbp161_mtlcompiler_service",
+  "mbp161_io80211_tahoe",
+  "mbp161_io80211_compat",
+  "mbp161_igc_plugin"
+ ],
+ "files": [
+  {
+   "path": "usr/lib/m161_act.dylib",
+   "origin": {
+    "kind": "hao",
+    "row": "mbp161_actuator_shim",
+    "note": "built from src/mbp161_actuator_stub.c by make (23-byte install path -> 48-byte LC_LOAD_DYLIB); interposes MTActuatorGetSystemActuationsEnabled inside WindowServer"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  },
+  {
+   "path": "usr/lib/windowserver_filter.dylib",
+   "edits": "edits/windowserver-filter.json",
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  },
+  {
+   "path": "System/Library/Frameworks/Metal.framework/Versions/A/XPCServices/MTLCompilerService.xpc/Contents/MacOS/MTLCompilerService",
+   "origin": {
+    "kind": "hao",
+    "row": "mbp161_mtlcompiler_service",
+    "note": "26B131 3-slice MTLCompilerService with x86_64 slice re-signed ad hoc (com.apple.security.cs.disable-library-validation=true, hardened-process and hardened-heap removed) so AMDRadeonX6000Shared loads, keeping Apple-signed arm64 slices"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  },
+  {
+   "path": "System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211Tahoe.dylib",
+   "origin": {
+    "kind": "hao",
+    "row": "mbp161_io80211_tahoe",
+    "note": "Tahoe 25G342 IO80211 extracted via tools/cache-dylib (x86_64 cpusubtype 3) for BCM4364 kernel ABI parity"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  },
+  {
+   "path": "System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211",
+   "origin": {
+    "kind": "hao",
+    "row": "mbp161_io80211_compat",
+    "note": "26B131 IO80211 compat wrapper re-exporting IO80211Tahoe.dylib"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  },
+  {
+   "path": "System/Library/Extensions/AppleIntelGraphicsShared.bundle/Contents/MacOS/libMTLIGCCompilerPlugin.dylib",
+   "origin": {
+    "kind": "hao",
+    "row": "mbp161_igc_plugin",
+    "note": "Tahoe 25G342 Intel UHD 630 IGC Metal compiler plugin normalized from x86_64h to x86_64 for 26B131 dyld"
+   },
+   "install": {
+    "mode": "0755",
+    "owner": "root:wheel",
+    "flags": [
+     "restricted"
+    ]
+   }
+  }
+ ],
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": [
+   "avx2"
+  ],
+  "gpu": [
+   "intel-kbl",
+   "amd-navi"
+  ],
+  "firmware": [
+   "t2"
+  ]
+ }
+}

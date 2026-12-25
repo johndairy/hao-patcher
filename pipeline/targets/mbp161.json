@@ -1,6 +1,7 @@
 {
  "model": "MacBookPro16,1",
  "board_id": "Mac-E1008331FDC96864",
+ "tahoe_native": true,
  "gpu": "Intel UHD Graphics 630 (Coffee Lake) + AMD Radeon Pro 5500M (Navi 14)",
  "facts": {
   "gpu": [

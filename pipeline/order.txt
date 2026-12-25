@@ -20,6 +20,7 @@ golden-gate-bk-touch-stub          # non-Metal: BackBoard touch-delivery IPC stu
 golden-gate-nonmetal-skylight      # non-Metal: macOS 27 SkyLight wrapper over OCLP SkyLght2 plus 4 SkyLightOriginal x86_64 input/CPS fixes
 golden-gate-nonmetal-quartzcore    # non-Metal: macOS 27 QuartzCore 13-export / 14-method wrapper over Tahoe QuartzCor2
 golden-gate-corespotlight-compat   # the CoreSpotlight getter 27's corespotlightd/managedcorespotlightd call on every query
+golden-gate-mbp161-runtime-fixes   # MacBookPro16,1: WindowServer TrackpadActuatorStage deadlock interposer + x86_64 MTLCompilerService LV bypass
 metal-metalold                     # OCLP MetalOld for the 26B131 build (in no current set): before metalold-selectors, which answers its selectors
 metalold-selectors                 # Metal selectors OCLP's MetalOld does not answer, via a weak dylib in the HD 4000 Metal driver; built for 26A428, not yet checked on 26B131
 golden-gate-metal-framebuffer      # framebuffer reads for RenderBox symbols, a second weak dylib in the same driver; built for 26A428, not yet checked on 26B131
@@ -52,6 +53,7 @@ golden-gate-mobile-assets          # Apple's MobileAssets harvested after a firs
 golden-gate-root-launchservices    # root's LaunchServices seed (in no current set): with the other posts that seed caches
 golden-gate-update-policy          # Background Security Improvements (splats) and macOS updates never install on their own: SoftwareUpdate prefs on Data, any post before hao-command
 golden-gate-deep-sleep-off         # deep sleep (standby, autopoweroff, hibernation) off by default, diag#79: a one-time pmset daemon on Data, any post before hao-command
+golden-gate-mbp161-desktop-defaults # MacBookPro16,1: one-time gpuswitch 2 + About This Mac 16-inch, 2019 model subtitle
 golden-gate-nonmetal-menubar       # non-Metal: disable MenuBarQFA feature flag on Data volume for Tahoe 26 WindowServer menu bar stability
 golden-gate-mbp82-gpuswitch        # MacBookPro8,2: one-time pmset -a gpuswitch 0 LaunchDaemon on Data volume to default dual-GPU mux to HD 3000
 golden-gate-unsupported-daemons    # Apple services this hardware cannot run (Apple Intelligence: modelmanagerd, modelcatalogd) disabled by launchd override on Data, diag#19, any post before hao-command

@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Build all five MacBookPro16,1 26B131 runtime-fix artifacts into STORE_ARTIFACTS."""
+import argparse
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+TOP = HERE.parents[1]
+sys.path.insert(0, str(HERE / "src"))
+import build_mtlcompiler  # noqa: E402
+
+MTS_INSTALL_NAME = "/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport"
+IO_FW = "/System/Library/PrivateFrameworks/IO80211.framework/Versions/A"
+IGC_REL = "System/Library/Extensions/AppleIntelGraphicsShared.bundle/Contents/MacOS/libMTLIGCCompilerPlugin.dylib"
+
+
+def clang_cmd() -> list[str]:
+    for cand in (
+        "/Volumes/Macintosh SSD/Library/Developer/CommandLineTools/usr/bin/clang",
+        "/Library/Developer/CommandLineTools/usr/bin/clang",
+    ):
+        if Path(cand).is_file():
+            return [cand]
+    return ["xcrun", "clang"]
+
+
+def run(*args) -> str:
+    return subprocess.check_output(list(map(str, args)), cwd=TOP, text=True).strip()
+
+
+def write_artifact(root: Path, slug: str, binary: Path, meta: dict, now: datetime.datetime, extra: dict | None = None) -> Path:
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+    out = root / f"{slug}-26B131-{now:%Y%m%d}-{digest[:12]}"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    dst = out / binary.name
+    dst.write_bytes(binary.read_bytes())
+    dst.chmod(0o755)
+    for k, v in (extra or {}).items():
+        (out / k).write_text(v if isinstance(v, str) else json.dumps(v, indent=2) + "\n")
+    meta_out = {"unit": "patches/golden-gate-mbp161-runtime-fixes", "date": now.isoformat(), "sha256": digest, **meta}
+    (out / "build.json").write_text(json.dumps(meta_out, indent=2) + "\n")
+    return dst
+
+
+def build_actuator_shim(root: Path, sources: dict, rev: int, now: datetime.datetime) -> Path:
+    cc = clang_cmd()
+    with tempfile.TemporaryDirectory(prefix="mbp161-actuator-") as tmp_s:
+        tmp = Path(tmp_s)
+        mts_src, mts_dylib, binary = tmp / "mts_stub.c", tmp / "libmts_stub.dylib", tmp / "m161_act.dylib"
+        mts_src.write_text("int MTActuatorGetSystemActuationsEnabled(void *a, void *b, void *c) { (void)a;(void)b;(void)c; return 0; }\n")
+        run(*cc, "-arch", "x86_64", "-mmacosx-version-min=26.0", "-dynamiclib", "-install_name", MTS_INSTALL_NAME,
+            "-current_version", "1.0.0", "-compatibility_version", "1.0.0", mts_src, "-o", mts_dylib)
+        run(*cc, "-arch", "x86_64", "-mmacosx-version-min=26.0", "-O2", "-Wall", "-Wextra", "-Werror", "-dynamiclib",
+            "-Wl,-not_for_dyld_shared_cache", "-install_name", "/usr/lib/m161_act.dylib",
+            HERE / "src/mbp161_actuator_stub.c", mts_dylib, "-o", binary)
+        run("/usr/bin/codesign", "-f", "-s", "-", binary)
+        return write_artifact(root, "mbp161-actuator-stub", binary, {
+            "artifact": "actuator-stub", "install_name": "/usr/lib/m161_act.dylib",
+            "lc_load_dylib_cmdsize": 48, "revision": rev, "inputs": sources, "compiler": run(*cc, "--version"),
+        }, now)
+
+
+def build_mtl_artifact(root: Path, xpc: Path, sources: dict, rev: int, now: datetime.datetime) -> Path:
+    with tempfile.TemporaryDirectory(prefix="mbp161-mtl-art-") as tmp_s:
+        exe = Path(tmp_s) / "MTLCompilerService"
+        meta = build_mtlcompiler.build_universal(xpc, exe)
+        return write_artifact(root, "mbp161-mtlcompiler", exe, {
+            "artifact": "mtlcompiler-service", "revision": rev, "inputs": sources, **meta,
+        }, now, extra={"stub-identities.add": meta["stub_identities_line"] + "\n"})
+
+
+def build_io80211_pair(root: Path, donor_cache: Path, sources: dict, rev: int, now: datetime.datetime) -> tuple[Path, Path]:
+    cc = clang_cmd()
+    cache_tool = TOP / "tools/cache-dylib/cache_dylib.py"
+    check_tool = TOP / "tools/cache-dylib/check.py"
+    with tempfile.TemporaryDirectory(prefix="mbp161-io80211-") as tmp_s:
+        tmp = Path(tmp_s)
+        iot, rep, ioc = tmp / "IO80211Tahoe.dylib", tmp / "cache-report.json", tmp / "IO80211"
+        run(sys.executable, "-I", cache_tool, "extract", "--install-name", f"{IO_FW}/IO80211Tahoe.dylib",
+            "--report", rep, donor_cache, "x86_64h", f"{IO_FW}/IO80211", iot)
+        run("/usr/bin/codesign", "-f", "-s", "-", "-i", "com.apple.iokit.IO80211", iot)
+        run(sys.executable, "-I", check_tool, iot, rep)
+        run(*cc, "-arch", "x86_64", "-mmacosx-version-min=26.7", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-Wno-unused-function", "-Wno-unused-const-variable", "-dynamiclib", "-fvisibility=hidden",
+            "-Wl,-not_for_dyld_shared_cache", "-install_name", f"{IO_FW}/IO80211",
+            "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
+            f"-Wl,-reexport_library,{iot}", HERE / "src/mbp161_io80211_compat.c", "-o", ioc)
+        run("/usr/bin/codesign", "-f", "-s", "-", "-i", "com.apple.iokit.IO80211", ioc)
+        iot_dst = write_artifact(root, "mbp161-io80211-tahoe", iot, {
+            "artifact": "io80211-tahoe", "install_name": f"{IO_FW}/IO80211Tahoe.dylib",
+            "revision": rev, "inputs": sources, "donor_cache": str(donor_cache),
+        }, now, extra={"cache-report.json": rep.read_text()})
+        ioc_dst = write_artifact(root, "mbp161-io80211-compat", ioc, {
+            "artifact": "io80211-compat", "install_name": f"{IO_FW}/IO80211",
+            "revision": rev, "inputs": sources, "compiler": run(*cc, "--version"),
+        }, now)
+        return iot_dst, ioc_dst
+
+
+def build_igc_plugin(root: Path, donor_sys: Path, sources: dict, rev: int, now: datetime.datetime) -> Path:
+    src = donor_sys / IGC_REL
+    with tempfile.TemporaryDirectory(prefix="mbp161-igc-") as tmp_s:
+        igc = Path(tmp_s) / "libMTLIGCCompilerPlugin.dylib"
+        raw = bytearray(src.read_bytes())
+        ct, cs = struct.unpack_from("<II", raw, 4)
+        if ct == 0x01000007 and (cs & 0xFF) == 8:
+            struct.pack_into("<I", raw, 8, (cs & ~0xFF) | 3)
+        igc.write_bytes(bytes(raw))
+        run("/usr/bin/codesign", "-f", "-s", "-", "-i", "com.apple.libMTLIGCCompilerPlugin", igc)
+        return write_artifact(root, "mbp161-igc-plugin", igc, {
+            "artifact": "igc-plugin", "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
+            "revision": rev, "inputs": sources,
+        }, now)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root", type=Path)
+    ap.add_argument("--xpc", type=Path, required=True)
+    ap.add_argument("--donor-system", type=Path, default=None)
+    ap.add_argument("--donor-cache", type=Path, default=None)
+    args = ap.parse_args()
+    args.root.mkdir(parents=True, exist_ok=True)
+    rev = json.loads((HERE / "patch.json").read_text())["revision"]
+    sources = {
+        str(p.relative_to(TOP)): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in [HERE / "make", HERE / "patch.json", *sorted((HERE / "src").glob("*"))]
+        if p.is_file()
+    }
+    now = datetime.datetime.now(datetime.timezone.utc)
+    result = {
+        "mbp161_actuator_shim": str(build_actuator_shim(args.root, sources, rev, now)),
+        "mbp161_mtlcompiler_service": str(build_mtl_artifact(args.root, args.xpc, sources, rev, now)),
+    }
+    dsys = args.donor_system
+    if dsys is None:
+        for cand in (Path("/Volumes/Macintosh SSD"), Path("/")):
+            if (cand / IGC_REL).is_file() and (cand / "System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64h").is_file():
+                dsys = cand
+                break
+    dcache = args.donor_cache or (dsys / "System/Cryptexes/OS/System/Library/dyld" if dsys else None)
+    if dsys and dcache and (dcache / "dyld_shared_cache_x86_64h").is_file():
+        iot, ioc = build_io80211_pair(args.root, dcache, sources, rev, now)
+        result["mbp161_io80211_tahoe"] = str(iot)
+        result["mbp161_io80211_compat"] = str(ioc)
+        result["mbp161_igc_plugin"] = str(build_igc_plugin(args.root, dsys, sources, rev, now))
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

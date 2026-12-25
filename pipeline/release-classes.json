@@ -745,8 +745,44 @@
    "inputs": [
     "installer"
    ],
-   "producer": "tools/cache-dylib (extracted from 25G342 dyld_shared_cache_x86_64h + SLE bundle resources)",
+   "producer": "patches/golden-gate-mbp161-drivers/make",
    "reason": "Tahoe 25G342 AMD Navi 14, Intel UHD 630, MultitouchHID, and BridgeAudio userspace bundles for MacBookPro16,1"
+  },
+  "mbp161_actuator_shim": {
+   "class": "ours",
+   "producer": "patches/golden-gate-mbp161-runtime-fixes/make",
+   "reason": "x86_64 MTActuatorGetSystemActuationsEnabled WindowServer startup deadlock interposer for MacBookPro16,1",
+   "publish": "file"
+  },
+  "mbp161_io80211_compat": {
+   "class": "ours",
+   "producer": "patches/golden-gate-mbp161-runtime-fixes/make",
+   "reason": "x86_64 26B131 IO80211 leaf-symbol compatibility wrapper re-exporting IO80211Tahoe.dylib for BCM4364 Wi-Fi",
+   "publish": "file"
+  },
+  "mbp161_mtlcompiler_service": {
+   "class": "made-on-mac",
+   "inputs": [
+    "golden_gate_userspace"
+   ],
+   "producer": "patches/golden-gate-mbp161-runtime-fixes/make",
+   "reason": "3-slice 26B131 MTLCompilerService with RTLD_GLOBAL (0x9) and x86_64 library validation disabled for MacBookPro16,1"
+  },
+  "mbp161_io80211_tahoe": {
+   "class": "made-on-mac",
+   "inputs": [
+    "installer"
+   ],
+   "producer": "patches/golden-gate-mbp161-runtime-fixes/make",
+   "reason": "Tahoe 25G342 IO80211 extracted from dyld_shared_cache_x86_64h via tools/cache-dylib for BCM4364 kernel ABI parity"
+  },
+  "mbp161_igc_plugin": {
+   "class": "made-on-mac",
+   "inputs": [
+    "installer"
+   ],
+   "producer": "patches/golden-gate-mbp161-runtime-fixes/make",
+   "reason": "Tahoe 25G342 Intel UHD 630 libMTLIGCCompilerPlugin.dylib normalized from thin x86_64h to x86_64 for 26B131 dyld"
   }
  }
 }

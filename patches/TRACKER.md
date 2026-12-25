@@ -18,7 +18,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-appstore-slices | r6 | post | diagnostic |  |  | x |  |  | **needs** | r6 2026-11-17 Every path in apply.sh is quoted: an install runs recipe scripts from the installer volume, whos |
 | golden-gate-av1-encoder-x86 | r5 | oclp-hook | product |  | x |  |  |  | ok (r4) | r5 2026-11-19 Validated r4 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-bk-touch-stub | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 2026-12-06 Chain `/usr/lib/libbk_touch_stub.dylib` onto `/usr/lib/windowserver_filter.dylib` instead of `/u |
-| golden-gate-corespotlight-compat | r9 | oclp-hook | product |  | x | x |  |  | ok (r4) | r9 2026-11-17 Status product (was experiment): it ships in the release profiles. Declaration only; `validated` |
+| golden-gate-corespotlight-compat | r9 | oclp-hook | product |  | x | x |  |  | **needs** | r9 2026-11-17 Status product (was experiment): it ships in the release profiles. Declaration only; `validated` |
 | golden-gate-deep-sleep-off | r2 | post | product |  | x |  |  |  | ok (r1) | r2 2026-11-18 Validated r1 on hardware (Validation); nothing it installs changes. |
 | golden-gate-dyld-internal | r5 | oclp-hook | product |  | x |  |  |  | ok (r4) | r5 2026-11-19 Validated r4 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-font-registry | r11 | post | product | caches | x |  |  |  | ok (r3) | r11 2026-11-19 The Setup account's fontregistry.user is declared `"content": "seed"`: fontd rewrites it at run |
@@ -29,6 +29,9 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-launchd-warm | r7 | oclp-hook | product |  | x |  |  |  | ok (r6) | r7 2026-11-22 Validated r6 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-service | r8 | post | product |  | x |  |  |  | ok (r7) | r8 2026-11-19 Validated r7 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-shared | r15 | oclp-hook | product |  | x |  |  |  | **needs** | r15 2026-11-22 Row `live_text_framework` (26B131) is built with the release's pinned LLVM 15.0.7 Metal tools i |
+| golden-gate-mbp161-desktop-defaults | r1 | post | product |  |  |  |  |  | **needs** | r1 2026-12-23 New: one-time `gpuswitch 2` Automatic Graphics Switching default and `com.apple.SystemProfiler`  |
+| golden-gate-mbp161-drivers | r1 | oclp-hook | product |  |  |  |  |  | **needs** | r1 2026-12-21 Staged Tahoe 25G342 Navi 14, Intel UHD 630, MultitouchHID, and BridgeAudio userspace bundles for |
+| golden-gate-mbp161-runtime-fixes | r1 | oclp-hook | product |  |  |  |  |  | **needs** | r1 2026-12-21 MacBookPro16,1 26B131 runtime fixes: WindowServer Force Touch actuator interposer, 3-slice RTLD_ |
 | golden-gate-mbp82-gpuswitch | r2 | post | experiment |  |  |  |  |  | **needs** | r2 2026-12-12 Mark experiment (excluded from default mbp82-26B131 product set) so pmset gpuswitch does not rac |
 | golden-gate-metal-argbuf | r12 | oclp-hook | product |  | x |  |  |  | ok | r12 2026-11-20 Row metal_argbuf from f60029d7: the wrapper reads constant pointers through the inline constant |
 | golden-gate-metal-framebuffer | r14 | oclp-hook | product |  | x | x |  |  | ok (r13) | r14 2026-11-19 Validated r13 on hardware (Validation). Nothing it installs changes. |
@@ -38,7 +41,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-mobile-assets | r3 | post | product | caches |  |  |  |  | **needs** | r3 2026-11-19 Pack os-extras: dev profiles name it, release profiles leave it out (Apple-derived; returns when |
 | golden-gate-model-gates-mbp92 | r1 | oclp-hook | product |  | x |  |  |  | **needs** | r1 2026-11-17 New (GEN1): golden-gate-userspace's model-gates edit, declared for pack mbp92; the 9,2 and its n |
 | golden-gate-native-identities | r16 | oclp-hook | product |  | x | x |  |  | ok (r15) | r16 2026-11-22 Validated r15 on hardware (Validation). Nothing it installs changes. |
-| golden-gate-nonmetal-accel-fix | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-18 Add `AppleIntelHD3000Graphics` (`10.13.6`) Tahoe `IOSurface` `fMemoryDescriptor` (`+0x38 -> +0x3 |
+| golden-gate-nonmetal-accel-fix | r4 | post | product |  |  |  |  |  | **needs** | r4 2026-12-19 NonMetalAccelFix.kext HD 3000 Tahoe IOSurface & IOAcceleratorFamily2 compatibility update. |
 | golden-gate-nonmetal-menubar | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-18 Set `reduceTransparency=false` and `reduceMotion=false` to match verified hardware-accelerated n |
 | golden-gate-nonmetal-quartzcore | r2 | oclp-hook | product |  |  |  |  |  | **needs** | r2 — add Seatbelt-clean `libNonMetalHelloFix.dylib` (`NonMetalHelloFix.m`) inside `QuartzCore.framework/Versio |
 | golden-gate-nonmetal-skylight | r3 | oclp-hook | product |  |  |  |  |  | **needs** | r3 2026-12-18 Add 180-second `GL9MSetup` (`SkyLght2`) late-attach watchdog and early `_CG9M_PatchDisplayAccele |
@@ -54,10 +57,10 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-user-template | r11 | post | product | caches | x |  |  |  | **needs** | r11 2026-11-17 Leaves out Mail's containers (8 of 336), fixes #47: a schema-0 Mail container was migrated unde |
 | golden-gate-userspace | r99 | oclp-hook | product |  | x | x |  |  | **needs** | r99 2026-12-06 Optional `platform_data.prespecialization_extra` support (`nonmetal` adds SkyLight descriptor-s |
 | golden-gate-wallpaper-export | r2 | post | product | caches |  |  |  |  | **needs** | r2 2026-11-19 Pack os-extras: dev profiles name it, release profiles leave it out (Apple-derived; returns when |
-| golden-gate-wifi-compat | r4 | oclp-hook | product |  | x | x |  |  | ok (r3) | r4 2026-11-19 Validated r3 on hardware (Validation). Nothing it installs changes. |
-| golden-gate-windowserver-filter | r10 | oclp-hook | product |  | x | x |  |  | ok (r5) | r10 2026-11-17 Status product (was experiment): it ships in the release profiles. Declaration only; `validated |
+| golden-gate-wifi-compat | r4 | oclp-hook | product |  | x | x |  |  | **needs** | r4 2026-11-19 Validated r3 on hardware (Validation). Nothing it installs changes. |
+| golden-gate-windowserver-filter | r10 | oclp-hook | product |  | x | x |  |  | **needs** | r10 2026-11-17 Status product (was experiment): it ships in the release profiles. Declaration only; `validated |
 | hao-command | r16 | post | product |  | x |  |  |  | ok (r15) | r16 2026-11-22 Validated r15 on hardware (Validation). Nothing it installs changes. |
-| hao-opencore | r88 | post | product |  | x | x |  |  | ok (r87) | r88 2026-11-22 Validated r87 on hardware (Validation). Nothing it installs changes. |
+| hao-opencore | r88 | post | product |  | x | x |  |  | **needs** | r88 2026-11-22 Validated r87 on hardware (Validation). Nothing it installs changes. |
 | hao-runtime | r95 | oclp-hook | product |  | x | x |  |  | **needs** | r95 2026-11-21 Input row `hao_runtime` (26B131) now names the payload built with hao-runtime 497f126 (hao-runt |
 | hao-runtime-fold | r10 | oclp-hook | product |  |  |  |  |  | **needs** | r10 2026-11-18 Row `hao_runtime_fold` -> hao-runtime cabc1d5 payload for fold family B 31C0215A (manifest 8e45 |
 | hao-runtime-fold-catalog | r7 | oclp-hook | product |  |  |  |  |  | ok (r6) | r7 2026-11-22 Validated r6 on hardware (Validation). Status product: it ships in the beta release. Nothing it  |
@@ -65,7 +68,8 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | metal-metalold | r4 | oclp-hook | unfinished |  |  |  |  |  | **needs** | r4 2026-11-17 `requires`: os 26B131, donor 25G342, gpu intel-ivb (the HD 4000), cpu and firmware any; replaces |
 | metalold-selectors | r10 | oclp-hook | product |  | x | x |  |  | ok | r10 2026-11-18 Row metalold_selectors hashes and publishes only libmetalold-selectors.dylib (`# hash: release- |
 | opencore-generic | r6 | post | experiment |  |  |  |  |  | **needs** | r6 2026-11-18 Test only: hao-opencore knows the generic config from the generic target's `platform_data` (`ope |
-| opencore-mbp82 | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-11 Enable OpenCore graphical picker (ShowPicker=true, Timeout=5), Sandy Bridge quirks (DisableIoMap |
+| opencore-mbp161 | r1 | post | product |  |  |  |  |  | **needs** | r1 2026-12-21 OpenCore T2 AVX2 cryptex configuration for MacBookPro16,1 verified statically; full desktop boot |
+| opencore-mbp82 | r4 | post | product |  |  |  |  |  | **needs** | r4 2026-12-19 Sync Dual-Link iGPU demux, NonMetalAccelFix v1.0.14 staging, and CVM 32023 routing for USB insta |
 | opencore-mbp92 | r6 | post | product |  | x | x |  |  | ok (r5) | r6 2026-11-19 Validated r5 on hardware (Validation). Nothing it installs changes. |
 | rec-audio | r5 | recovery | product |  |  |  | x |  | **needs** | r5 2026-11-17 Every path in apply.sh is quoted: an install runs recipe scripts from the installer volume, whos |
 | rec-bluetooth-input | r5 | recovery | product |  |  |  | x |  | **needs** | r5 2026-11-17 Every path in apply.sh is quoted: an install runs recipe scripts from the installer volume, whos |

@@ -9,7 +9,7 @@ A file made on the target lists what it is made *after* there. A *seed* file is 
 changes after install (`"content": "seed"` with a `"reason"`): `hao verify` checks it is there with its
 attributes, not its bytes.
 
-68 of 71 patches declare their files so far.
+71 of 75 patches declare their files so far.
 
 ## darwin27-kernel
 
@@ -250,6 +250,33 @@ Revision r15, status product. [Recipe](../patches/golden-gate-live-text-shared/R
 - `usr/lib/hao-live-text/libhao_input_coherence.dylib`: whole file from hao (row live_text_framework). Locks and unlocks the detector's input IOSurfaces before each execution.
 - `usr/lib/hao-live-text/build.json`: whole file from hao (row live_text_framework). The runtime's manifest (file hashes, load paths); golden-gate-live-text-service reads it.
 
+## golden-gate-mbp161-desktop-defaults
+
+Revision r1, status product. [Recipe](../patches/golden-gate-mbp161-desktop-defaults/README.md)
+
+- `Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist`: whole file from hao. Launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 2 once at first boot to keep Automatic Graphics Switching active and avoid VectorKit discrete-mux flicker, leaving /private/var/db/.hao-mbp161-gpuswitch.
+- `Library/LaunchAgents/local.hao.about-mac-model.plist`: whole file from hao. Launchd agent (root 644, Data volume): populates com.apple.SystemProfiler cachedSerial, CPU Names, and ModelNames at login so About This Mac shows the size and year subtitle (16-inch, 2019).
+
+## golden-gate-mbp161-drivers
+
+Revision r1, status product. [Recipe](../patches/golden-gate-mbp161-drivers/README.md)
+
+- 122 whole files from Tahoe donor (row tahoe_mbp161_drivers), under `System/Library/` (for example `Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/Info.plist`). Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1. Installed mode 0644, owner root:wheel. Listed by `patches.py explain golden-gate-mbp161-drivers`.
+- 21 whole files from Tahoe donor (row tahoe_mbp161_drivers), under `System/Library/` (for example `Audio/Plug-Ins/HAL/AppleTimeSyncAudioClock.driver/Contents/MacOS/AppleTimeSyncAudioClock`). Tahoe 25G342 Navi 14 / UHD 630 / T2 userspace bundle file for MacBookPro16,1. Installed mode 0755, owner root:wheel. Listed by `patches.py explain golden-gate-mbp161-drivers`.
+
+## golden-gate-mbp161-runtime-fixes
+
+Revision r1, status product. [Recipe](../patches/golden-gate-mbp161-runtime-fixes/README.md)
+
+- `usr/lib/m161_act.dylib`: whole file from hao (row mbp161_actuator_shim). Built from src/mbp161_actuator_stub.c by make (23-byte install path -> 48-byte LC_LOAD_DYLIB); interposes MTActuatorGetSystemActuationsEnabled inside WindowServer. Installed mode 0755, owner root:wheel, flags restricted.
+- `usr/lib/windowserver_filter.dylib`: from hao (row windowserver_filter_shim); 1 edit, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
+  1. `load-mbp161-actuator-stub`: macho.add-dylib LC_LOAD_DYLIB /usr/lib/m161_act.dylib.
+     WindowServer loads MTActuatorGetSystemActuationsEnabled interposer via windowserver_filter.dylib so HSTouchHIDService TrackpadActuatorStage does not deadlock WindowServer startup on synchronous io_hideventsystem_open calls.
+- `System/Library/Frameworks/Metal.framework/Versions/A/XPCServices/MTLCompilerService.xpc/Contents/MacOS/MTLCompilerService`: whole file from hao (row mbp161_mtlcompiler_service). 26B131 3-slice MTLCompilerService with x86_64 slice re-signed ad hoc (com.apple.security.cs.disable-library-validation=true, hardened-process and hardened-heap removed) so AMDRadeonX6000Shared loads, keeping Apple-signed arm64 slices. Installed mode 0755, owner root:wheel, flags restricted.
+- `System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211Tahoe.dylib`: whole file from hao (row mbp161_io80211_tahoe). Tahoe 25G342 IO80211 extracted via tools/cache-dylib (x86_64 cpusubtype 3) for BCM4364 kernel ABI parity. Installed mode 0755, owner root:wheel, flags restricted.
+- `System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211`: whole file from hao (row mbp161_io80211_compat). 26B131 IO80211 compat wrapper re-exporting IO80211Tahoe.dylib. Installed mode 0755, owner root:wheel, flags restricted.
+- `System/Library/Extensions/AppleIntelGraphicsShared.bundle/Contents/MacOS/libMTLIGCCompilerPlugin.dylib`: whole file from hao (row mbp161_igc_plugin). Tahoe 25G342 Intel UHD 630 IGC Metal compiler plugin normalized from x86_64h to x86_64 for 26B131 dyld. Installed mode 0755, owner root:wheel, flags restricted.
+
 ## golden-gate-mbp82-gpuswitch
 
 Revision r2, status experiment. [Recipe](../patches/golden-gate-mbp82-gpuswitch/README.md)
@@ -329,13 +356,13 @@ Revision r16, status product. [Recipe](../patches/golden-gate-native-identities/
 
 ## golden-gate-nonmetal-accel-fix
 
-Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/README.md)
+Revision r4, status product. [Recipe](../patches/golden-gate-nonmetal-accel-fix/README.md)
 
-- `EFI/OC/Kexts/NonMetalAccelFix.kext`: whole file from every file under it from hao (row nonmetal_accel_fix). Lilu plugin v1.0.8 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist.
+- `EFI/OC/Kexts/NonMetalAccelFix.kext`: whole file from every file under it from hao (row nonmetal_accel_fix). Lilu plugin v1.0.14 built from build/NonMetalAccelFix.cpp by build/make; installed to ESP and registered after Lilu.kext in EFI/OC/config.plist.
 
 ## golden-gate-nonmetal-menubar
 
-Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/README.md)
+Revision r3, status product. [Recipe](../patches/golden-gate-nonmetal-menubar/README.md)
 
 - `Library/Preferences/FeatureFlags/Domain/MenuBar.plist`: whole file from hao. Feature-flag plist (root 644, Data volume): sets MenuBarQFA.Enabled = false for non-Metal WindowServer menu bar compatibility.
 - `Library/Preferences/com.apple.universalaccess.plist`: whole file from hao. Accessibility plist (root 644, Data volume): sets reduceTransparency=true and reduceMotion=true for non-Metal compositor stability.
@@ -351,7 +378,7 @@ Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-quartzcore
 
 ## golden-gate-nonmetal-skylight
 
-Revision r2, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/README.md)
+Revision r3, status product. [Recipe](../patches/golden-gate-nonmetal-skylight/README.md)
 
 - `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal`: from OCLP · Tahoe 26 SkyLightOriginal (non-Metal WindowServer graphics base); 3 edits, applied by the installer, then signed: ad hoc, once, keeping the file's identifier, entitlements, flags, runtime. Installed mode 0755, owner root:wheel, flags restricted.
   1. `sls-input-button-state-zext`: matcher (resolved sites only), resolved for 1 input.
@@ -859,4 +886,4 @@ Revision r5, status product. [Recipe](../patches/rec-wifi-autojoin/README.md)
 
 ## Not declared yet
 
-opencore-generic, opencore-mbp82, opencore-mbp92
+opencore-generic, opencore-mbp161, opencore-mbp82, opencore-mbp92

@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Extract and normalize tahoe_mbp161_drivers from a mounted 25G342 donor root + dyld_shared_cache_x86_64h."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import struct
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+TOP = HERE.parents[1]
+
+
+def normalize_if_x86_64h(fp: Path) -> None:
+    if fp.is_symlink() or not fp.is_file() or fp.stat().st_size < 32:
+        return
+    hdr = fp.read_bytes()[:12]
+    if not (struct.unpack_from(">I", hdr, 0)[0] == 0xCFFAEDFE):
+        return
+    ct, cs = struct.unpack_from("<II", hdr, 4)
+    if not (ct == 0x01000007 and (cs & 0xFF) == 8):
+        return
+    r = subprocess.run(["/usr/bin/codesign", "-dv", str(fp)], capture_output=True, text=True)
+    ident = fp.name.split(".")[0]
+    for line in (r.stdout + "\n" + r.stderr).splitlines():
+        if line.startswith("Identifier="):
+            ident = line.split("=", 1)[1].strip()
+    raw = bytearray(fp.read_bytes())
+    struct.pack_into("<I", raw, 8, (cs & ~0xFF) | 3)
+    fp.write_bytes(bytes(raw))
+    subprocess.run(["/usr/bin/codesign", "-f", "-s", "-", "-i", ident, str(fp)], check=True, capture_output=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out_dir", type=Path)
+    ap.add_argument("--donor-system", type=Path, default=Path("/"))
+    ap.add_argument("--donor-cache", type=Path, default=None)
+    args = ap.parse_args()
+
+    cache_dir = args.donor_cache or (args.donor_system / "System/Cryptexes/OS/System/Library/dyld")
+    cache_tool = TOP / "tools/cache-dylib/cache_dylib.py"
+    pjson = json.loads((HERE / "patch.json").read_text())
+    payload = args.out_dir / "payload" if (args.out_dir / "payload").is_dir() else args.out_dir
+    payload.mkdir(parents=True, exist_ok=True)
+
+    for entry in pjson.get("files", []):
+        rel = entry["path"]
+        src = args.donor_system / rel
+        dst = payload / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.exists() or dst.is_symlink():
+            dst.unlink()
+        if src.is_symlink():
+            os.symlink(os.readlink(src), dst)
+        elif src.is_file():
+            shutil.copyfile(src, dst)
+            os.chmod(dst, stat.S_IMODE(src.lstat().st_mode))
+            normalize_if_x86_64h(dst)
+        else:
+            subprocess.run(
+                [sys.executable, "-I", str(cache_tool), "extract", str(cache_dir), "x86_64h", "/" + rel, str(dst)],
+                check=True,
+            )
+            dst.chmod(0o755)
+            subprocess.run(["/usr/bin/codesign", "-f", "-s", "-", str(dst)], check=True, capture_output=True)
+
+
+if __name__ == "__main__":
+    main()

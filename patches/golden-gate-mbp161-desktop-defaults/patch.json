@@ -1,0 +1,42 @@
+{
+ "revision": 1,
+ "pack": "mbp161",
+ "stage": "post",
+ "inputs": [],
+ "status": "product",
+ "validated": false,
+ "files": [
+  {
+   "path": "Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 2 once at first boot to keep Automatic Graphics Switching active and avoid VectorKit discrete-mux flicker, leaving /private/var/db/.hao-mbp161-gpuswitch"
+   }
+  },
+  {
+   "path": "Library/LaunchAgents/local.hao.about-mac-model.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "launchd agent (root 644, Data volume): populates com.apple.SystemProfiler cachedSerial, CPU Names, and ModelNames at login so About This Mac shows the size and year subtitle (16-inch, 2019)"
+   }
+  }
+ ],
+ "requires": {
+  "os": [
+   "26B131"
+  ],
+  "donor": [
+   "25G342"
+  ],
+  "cpu": [
+   "avx2"
+  ],
+  "gpu": [
+   "intel-kbl",
+   "amd-navi"
+  ],
+  "firmware": [
+   "t2"
+  ]
+ }
+}

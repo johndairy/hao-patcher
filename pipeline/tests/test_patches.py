@@ -262,7 +262,8 @@ class NoProfileStops(unittest.TestCase):
         for t in (TOP / 'pipeline/targets').glob('*.json'):
             sets = patches.oclp_patchsets(t)                 # stops when the profile is missing
             # only the generic target (software graphics) has an empty list: no OCLP patch sets
-            self.assertEqual(bool(sets), not json.loads(t.read_text()).get('generic'), t.name)
+            td = json.loads(t.read_text())
+            self.assertEqual(bool(sets), not (td.get('generic') or td.get('tahoe_native')), t.name)
 
 
 class DevPack(unittest.TestCase):

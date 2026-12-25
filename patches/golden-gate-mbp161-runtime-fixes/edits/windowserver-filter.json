@@ -1,0 +1,35 @@
+{
+ "format": 1,
+ "path": "usr/lib/windowserver_filter.dylib",
+ "arch": "x86_64",
+ "origin": {
+  "kind": "hao",
+  "row": "windowserver_filter_shim",
+  "note": "after golden-gate-windowserver-filter: chains m161_act.dylib (48-byte LC_LOAD_DYLIB) onto windowserver_filter.dylib (56 bytes of load-command padding)"
+ },
+ "applied_by": "installer",
+ "edits": [
+  {
+   "id": "load-mbp161-actuator-stub",
+   "kind": "op",
+   "op": "macho.add-dylib",
+   "args": {
+    "path": "/usr/lib/m161_act.dylib",
+    "weak": false,
+    "timestamp": 2,
+    "current_version": 65536,
+    "compat_version": 65536
+   },
+   "reason": "WindowServer loads MTActuatorGetSystemActuationsEnabled interposer via windowserver_filter.dylib so HSTouchHIDService TrackpadActuatorStage does not deadlock WindowServer startup on synchronous io_hideventsystem_open calls"
+  }
+ ],
+ "sign": {
+  "mode": "adhoc",
+  "preserve": [
+   "identifier",
+   "entitlements",
+   "flags",
+   "runtime"
+  ]
+ }
+}
