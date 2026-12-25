@@ -435,7 +435,7 @@ def make_asset(row, hit, entry, stage=None):
                 problems.append('%s: %s holds a %s' % (row, rel, ', '.join(refs)))
     if problems:
         return name, None, None, problems
-    if stage is None:
+    if stage is None or problems:
         sink = _Sink()
         write_archive(sink, path, entry.get('include'))
         return name, sink.size, sink.h.hexdigest(), problems
@@ -509,6 +509,8 @@ def build_release(assembly, name, stage=None, prerelease=True, channel='dev', ve
             repo, commit = producer_of(row, hit)
             file, size, digest, bad = make_asset(row, hit, dict(entry, publish='tar'), stage)
             if bad or not commit:
+                if stage is not None and file:
+                    (Path(stage) / file).unlink(missing_ok=True)
                 problems += bad or ['%s: harvested, but its artifact names no producer commit' % row]
                 continue
             repo, commit = public_provenance(row, repo, commit, notes)

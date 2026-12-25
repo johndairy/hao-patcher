@@ -112,6 +112,8 @@ On a built image, `otool -L /usr/lib/dss_shim.dylib` lists `/usr/lib/windowserve
 Setup and login with no new crash report at `prepare_one_filter` or `prepare_layers_roi`.
 
 ## Validation
+NEEDS VALIDATION: Local input pin rebuilt on multi-model branch; re-validation pending.
+
 Laptop 2026-11-11, image 4d1c48c (26B131): desktop, menus, Dock, Liquid Glass, login window and the Spotlight panel draw correctly.
 Earlier: Host tests pass, and in QEMU WindowServer stays on its first launch with the backdrop adapter
 installed (26A428, r4). r5: the 26A428 profile reproduces r4's values exactly; the 26B131 profile is derived and

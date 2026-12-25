@@ -29,3 +29,20 @@ Verified live on an Early 2011 15-inch `MacBookPro8,2` (`i7-2635QM`, Intel HD Gr
 ## Known Limitations
 
 - In `-igpudemux` (`--gpu igpu`) mode, LPC GMUX `0x774..0x777` brightness is captured at boot and toggled across display/lid sleep (`state < 2`) and wake, while interactive macOS display brightness adjustments do not yet update GMUX PWM.
+
+## Verify
+
+- Confirm `NonMetalAccelFix.kext` is staged into `EFI/OC/Kexts` and listed in `config.plist` `Kernel.Add`.
+
+
+## Validation
+
+NEEDS VALIDATION: Boot-tested on `MacBookPro8,2` (`26B131`, donor `25G342`) with HD 3000 non-Metal SkyLight/QuartzCore stack; automated bench validation pending.
+
+
+## Revisions
+
+- r4 2026-12-19 NonMetalAccelFix.kext HD 3000 Tahoe IOSurface & IOAcceleratorFamily2 compatibility update.
+- r3 2026-12-19 NonMetalAccelFix.kext HD 3000 Tahoe IOSurface & IOAcceleratorFamily2 compatibility update.
+- r2 2026-12-19 NonMetalAccelFix.kext HD 3000 Tahoe IOSurface & IOAcceleratorFamily2 compatibility update.
+- r1 2026-12-19 NonMetalAccelFix.kext HD 3000 Tahoe IOSurface & IOAcceleratorFamily2 compatibility update.

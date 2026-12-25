@@ -40,6 +40,8 @@ files); the compat libraries are whole files from their rows.
 
 ## Validation
 
+NEEDS VALIDATION: Local input pin rebuilt on multi-model branch; re-validation pending.
+
 Laptop 2026-11-19, a MacBookPro9,2 with image 8305fdd (26B131, built from fb6542df with r3): the build log prints the IO80211 compat line; Wi-Fi joins a 5 GHz network (join rc 0, an address on en1 after 12 s, https 200), and airportd, sharingd and coreaudiod keep the same processes afterwards. OCLP's IO80211OCLP.dylib and WiFiPeerToPeerOCLP.dylib sit behind the compat libraries.
 
 ## Revisions
