@@ -403,7 +403,14 @@
  },
  "platform_data": {
   "opencore_reasons": {
-   "nvram-add:4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch=sbvmm": "OCLP RestrictEvents: enables VMM board-id compatibility patching on MacBookPro16,1 for Darwin 27"
+   "nvram-add:4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch=sbvmm": "OCLP RestrictEvents: enables VMM board-id compatibility patching on MacBookPro16,1 for Darwin 27",
+   "nvram-add:7C436110-AB2A-4BBB-A880-FE41995C9F82:gpu-policy": "MacBookPro16,1 exclusive single-GPU mode (HAO_GPU_MODE): sets Apple gpu-policy (01 for AMD Navi 14 dGPU, 00 for Intel UHD 630 iGPU) at boot to avoid dynamic GMUX Liquid Glass corruption",
+   "nvram-add:FA4CE28D-B62F-4C99-9CC3-6815686E30F9:gpu-power-prefs": "MacBookPro16,1 exclusive single-GPU mode (HAO_GPU_MODE): sets GMUX gpu-power-prefs (00000000 for dGPU, 01000000 for iGPU deMUX) before Darwin 27 starts",
+   "nvram-delete:7C436110-AB2A-4BBB-A880-FE41995C9F82:gpu-policy": "MacBookPro16,1 exclusive single-GPU mode (HAO_GPU_MODE): clears prior NVRAM gpu-policy so OpenCore applies the configured GPU policy on every boot",
+   "nvram-delete:FA4CE28D-B62F-4C99-9CC3-6815686E30F9:gpu-power-prefs": "MacBookPro16,1 exclusive single-GPU mode (HAO_GPU_MODE): clears prior NVRAM gpu-power-prefs so OpenCore applies the configured GMUX state on every boot",
+   "device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)": "MacBookPro16,1 exclusive igpu mode (HAO_GPU_MODE=igpu): disables AMD Navi 14 GFX0 PCIe device in IOKit so macOS 27 runs exclusively on Intel UHD Graphics 630",
+   "device:PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x1)": "MacBookPro16,1 exclusive igpu mode (HAO_GPU_MODE=igpu): disables AMD Navi 14 HDMI/DP HDAU audio function alongside GFX0",
+   "kernel-block:com.apple.driver.AppleMuxControl2": "MacBookPro16,1 exclusive igpu mode (HAO_GPU_MODE=igpu): excludes AppleMuxControl2 from BootKC so GMUX cannot wake Navi 14"
   },
   "kext_provenance": {},
   "gpu_modes": {
