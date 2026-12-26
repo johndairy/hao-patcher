@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "pack": "mbp161",
  "stage": "post",
  "inputs": [],
@@ -10,14 +10,14 @@
    "path": "Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist",
    "origin": {
     "kind": "hao",
-    "note": "launchd daemon (root 644, Data volume): reads the build's seeded AC Power.GPUSwitch (1 for dgpu, 0 for igpu) and enforces pmset -a gpuswitch on 26B131 boot to prevent dynamic GMUX Liquid Glass corruption while reinforcing loginwindow Solarium opt-out defaults"
+    "note": "launchd daemon (root 644, Data volume): reads /Library/Preferences/com.apple.PowerManagement.plist GPUSwitch, enforces pmset -a gpuswitch, restarts WindowServer once if first-boot IGAccelSurface race occurred in dgpu mode, and reinforces loginwindow/SecurityAgent _NSSolariumEnabled opt-outs"
    }
   },
   {
    "path": "Library/LaunchAgents/local.hao.about-mac-model.plist",
    "origin": {
     "kind": "hao",
-    "note": "launchd agent (root 644, Data volume): populates com.apple.SystemProfiler model subtitle (16-inch, 2019) and repairs 0-byte EncodedOptionValues in com.apple.wallpaper/Store/Index.plist at login so WallpaperAgent avoids NSCocoaErrorDomain Code=4864 Lock Screen decode errors"
+    "note": "launchd agent (root 644, Data volume): populates com.apple.SystemProfiler model subtitle (16-inch, 2019), seeds user loginwindow _NSSolariumEnabled=false, and repairs 0-byte EncodedOptionValues in com.apple.wallpaper/Store/Index.plist"
    }
   },
   {
@@ -31,19 +31,37 @@
    "path": "Library/Preferences/com.apple.loginwindow.plist",
    "origin": {
     "kind": "hao",
-    "note": "Data volume; apply.sh seeds AppKit NSSolariumEnabled=false for loginwindow (root:wheel 644) before first boot so _LUIFeatureEnabled(4) -> _NSSolariumEnabled() selects LUI2BigTimeTextField on the Lock Screen"
+    "note": "Data volume; apply.sh seeds AppKit _NSSolariumEnabled=false and NSSolariumEnabled=false for loginwindow before first boot"
    },
    "content": "seed",
    "reason": "loginwindow updates RecentUsers and console session state at boot and login"
   },
   {
+   "path": "Library/Preferences/com.apple.SecurityAgent.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "Data volume; apply.sh seeds AppKit _NSSolariumEnabled=false and NSSolariumEnabled=false for SecurityAgent (UID 92) so LUI2BigTimeTextField is selected on the Lock Screen"
+   },
+   "content": "seed",
+   "reason": "SecurityAgent and defaults update pre-login preference state at boot"
+  },
+  {
    "path": "private/var/root/Library/Preferences/com.apple.loginwindow.plist",
    "origin": {
     "kind": "hao",
-    "note": "Data volume; apply.sh seeds AppKit NSSolariumEnabled=false for loginwindow (root:wheel 644) before first boot so _LUIFeatureEnabled(4) -> _NSSolariumEnabled() selects LUI2BigTimeTextField on the Lock Screen"
+    "note": "Data volume; apply.sh seeds AppKit _NSSolariumEnabled=false and NSSolariumEnabled=false for root loginwindow domain"
    },
    "content": "seed",
-   "reason": "loginwindow updates RecentUsers and console session state at boot and login"
+   "reason": "loginwindow updates root preferences at boot and login"
+  },
+  {
+   "path": "private/var/root/Library/Preferences/com.apple.SecurityAgent.plist",
+   "origin": {
+    "kind": "hao",
+    "note": "Data volume; apply.sh seeds AppKit _NSSolariumEnabled=false and NSSolariumEnabled=false for root SecurityAgent domain"
+   },
+   "content": "seed",
+   "reason": "SecurityAgent updates root preferences at boot"
   },
   {
    "path": "Library/Preferences/com.apple.PowerManagement.plist",
@@ -53,15 +71,6 @@
    },
    "content": "seed",
    "reason": "powerd and pmset update power management preferences at boot and runtime"
-  },
-  {
-   "path": "Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist",
-   "origin": {
-    "kind": "hao",
-    "note": "Data volume; apply.sh seeds exclusive GPUSwitch (1 for dgpu, 0 for igpu) in SystemConfiguration across AC and Battery profiles matching HAO_GPU_MODE"
-   },
-   "content": "seed",
-   "reason": "powerd and pmset update SystemConfiguration power management preferences at boot and runtime"
   }
  ],
  "requires": {

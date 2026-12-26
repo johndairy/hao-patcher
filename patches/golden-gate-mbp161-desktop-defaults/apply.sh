@@ -27,7 +27,6 @@ for DIR in \
     "$D/Library/LaunchDaemons" \
     "$D/Library/LaunchAgents" \
     "$D/Library/Preferences" \
-    "$D/Library/Preferences/SystemConfiguration" \
     "$D/Library/Preferences/FeatureFlags/Domain" \
     "$D/private/var/root/Library/Preferences"; do
     if [ ! -d "$DIR" ]; then
@@ -41,19 +40,21 @@ install_root_644 "$SRC/local.hao.about-mac-model.plist" "$D/Library/LaunchAgents
 install_root_644 "$SRC/LoginUIKit.plist" "$D/Library/Preferences/FeatureFlags/Domain/LoginUIKit.plist"
 for F in \
     "$D/Library/Preferences/com.apple.loginwindow.plist" \
-    "$D/private/var/root/Library/Preferences/com.apple.loginwindow.plist"; do
+    "$D/Library/Preferences/com.apple.SecurityAgent.plist" \
+    "$D/private/var/root/Library/Preferences/com.apple.loginwindow.plist" \
+    "$D/private/var/root/Library/Preferences/com.apple.SecurityAgent.plist"; do
     [ -f "$F" ] || plutil -create xml1 "$F"
+    plutil -replace "_NSSolariumEnabled" -bool NO "$F"
     plutil -replace "NSSolariumEnabled" -bool NO "$F"
+    plutil -replace "_NSGlassEnabled" -bool NO "$F"
     plutil -replace "NSGlassEnabled" -bool NO "$F"
     plutil -replace "SolariumEnabled" -bool NO "$F"
     [ "${HAO_TEST_NONROOT:-}" = "1" ] || chown root:wheel "$F"
     chmod 0644 "$F"
     plutil -lint "$F" >/dev/null
 done
-for PMF in \
-    "$D/Library/Preferences/com.apple.PowerManagement.plist" \
-    "$D/Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist"; do
-    cat <<'EOF' > "$PMF"
+PMF="$D/Library/Preferences/com.apple.PowerManagement.plist"
+cat <<'EOF' > "$PMF"
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -98,9 +99,8 @@ for PMF in \
 </dict>
 </plist>
 EOF
-    plutil -replace "AC Power.GPUSwitch" -integer "$GPUSW" "$PMF"
-    plutil -replace "Battery Power.GPUSwitch" -integer "$GPUSW" "$PMF"
-    [ "${HAO_TEST_NONROOT:-}" = "1" ] || chown root:wheel "$PMF"
-    chmod 0644 "$PMF"
-    plutil -lint "$PMF" >/dev/null
-done
+plutil -replace "AC Power.GPUSwitch" -integer "$GPUSW" "$PMF"
+plutil -replace "Battery Power.GPUSwitch" -integer "$GPUSW" "$PMF"
+[ "${HAO_TEST_NONROOT:-}" = "1" ] || chown root:wheel "$PMF"
+chmod 0644 "$PMF"
+plutil -lint "$PMF" >/dev/null

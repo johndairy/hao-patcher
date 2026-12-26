@@ -29,7 +29,7 @@ Optional: the patch's optional group (skipped when its inputs are missing or the
 | golden-gate-launchd-warm | r7 | oclp-hook | product |  | x |  |  |  | ok (r6) | r7 2026-11-22 Validated r6 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-service | r8 | post | product |  | x |  |  |  | ok (r7) | r8 2026-11-19 Validated r7 on hardware (Validation). Nothing it installs changes. |
 | golden-gate-live-text-shared | r15 | oclp-hook | product |  | x |  |  |  | **needs** | r15 2026-11-22 Row `live_text_framework` (26B131) is built with the release's pinned LLVM 15.0.7 Metal tools i |
-| golden-gate-mbp161-desktop-defaults | r2 | post | product |  |  |  |  |  | **needs** | r2 2026-12-25 Seed exclusive `GPUSwitch` (`HAO_GPU_MODE` `dgpu`/`igpu`) in `PowerManagement.plist`, add `Login |
+| golden-gate-mbp161-desktop-defaults | r3 | post | product |  |  |  |  |  | **needs** | r3 2026-12-26 Fix `PowerManagement.plist` path, restart `WindowServer` once on first-boot `dgpu` `IGAccelSurfa |
 | golden-gate-mbp161-drivers | r1 | oclp-hook | product |  |  |  |  |  | **needs** | r1 2026-12-21 Staged Tahoe 25G342 Navi 14, Intel UHD 630, MultitouchHID, and BridgeAudio userspace bundles for |
 | golden-gate-mbp161-runtime-fixes | r1 | oclp-hook | product |  |  |  |  |  | **needs** | r1 2026-12-21 MacBookPro16,1 26B131 runtime fixes: WindowServer Force Touch actuator interposer, 3-slice RTLD_ |
 | golden-gate-mbp82-gpuswitch | r2 | post | experiment |  |  |  |  |  | **needs** | r2 2026-12-12 Mark experiment (excluded from default mbp82-26B131 product set) so pmset gpuswitch does not rac |

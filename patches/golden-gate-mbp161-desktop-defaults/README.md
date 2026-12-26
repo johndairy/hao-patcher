@@ -19,5 +19,6 @@ NEEDS VALIDATION: Verified live on `MacBookPro16,1` (`26B131`, donor `25G342`, 2
 
 ## Revisions
 
+- r3 2026-12-26 Fix `PowerManagement.plist` path, restart `WindowServer` once on first-boot `dgpu` `IGAccelSurface` race, and seed `_NSSolariumEnabled` across `loginwindow` and `SecurityAgent`.
 - r2 2026-12-25 Seed exclusive `GPUSwitch` (`HAO_GPU_MODE` `dgpu`/`igpu`) in `PowerManagement.plist`, add `LoginUIKit` Solarium opt-out defaults, and repair 0-byte wallpaper `EncodedOptionValues`.
 - r1 2026-12-23 New: one-time `gpuswitch 2` Automatic Graphics Switching default and `com.apple.SystemProfiler` marketing-name LaunchAgent for `MacBookPro16,1`.

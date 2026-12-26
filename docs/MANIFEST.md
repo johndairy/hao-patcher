@@ -34,7 +34,7 @@ Undeclared: opencore-generic, opencore-mbp161, opencore-mbp82, opencore-mbp92.
 | golden-gate-launchd-warm | r7 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
 | golden-gate-live-text-service | r8 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
 | golden-gate-live-text-shared | r15 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | live_text_framework 626064cf framework (hao-patcher f479d6c7) |
-| golden-gate-mbp161-desktop-defaults | r2 | product | post | yes | mbp161-26B131 | - |
+| golden-gate-mbp161-desktop-defaults | r3 | product | post | yes | mbp161-26B131 | - |
 | golden-gate-mbp161-drivers | r1 | product | oclp-hook | yes | mbp161-26B131 | tahoe_mbp161_drivers 530d7baa tahoe-mbp161-drivers-25G342 |
 | golden-gate-mbp161-runtime-fixes | r1 | product | oclp-hook | yes | mbp161-26B131 | mbp161_actuator_shim e60c32e5 m161_act.dylib; mbp161_mtlcompiler_service 058247d1 MTLCompilerService; mbp161_io80211_tahoe 52913b20 IO80211Tahoe.dylib; mbp161_io80211_compat 7bd80c4e IO80211; mbp161_igc_plugin 290620fb libMTLIGCCompilerPlugin.dylib |
 | golden-gate-mbp82-gpuswitch | r2 | experiment | post | yes | - | - |
@@ -177,14 +177,15 @@ Undeclared: opencore-generic, opencore-mbp161, opencore-mbp82, opencore-mbp92.
   - `usr/lib/hao-live-text/libLiveTextPolicy.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/libhao_input_coherence.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/build.json`: from hao (row live_text_framework)
-- **golden-gate-mbp161-desktop-defaults** r2
+- **golden-gate-mbp161-desktop-defaults** r3
   - `Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist`: from hao
   - `Library/LaunchAgents/local.hao.about-mac-model.plist`: from hao
   - `Library/Preferences/FeatureFlags/Domain/LoginUIKit.plist`: from hao
   - `Library/Preferences/com.apple.loginwindow.plist`: from hao
+  - `Library/Preferences/com.apple.SecurityAgent.plist`: from hao
   - `private/var/root/Library/Preferences/com.apple.loginwindow.plist`: from hao
+  - `private/var/root/Library/Preferences/com.apple.SecurityAgent.plist`: from hao
   - `Library/Preferences/com.apple.PowerManagement.plist`: from hao
-  - `Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist`: from hao
 - **golden-gate-mbp161-drivers** r1
   - 143 files under `System/Library/`, from Tahoe donor (row tahoe_mbp161_drivers)
 - **golden-gate-mbp161-runtime-fixes** r1
