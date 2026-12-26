@@ -151,6 +151,39 @@ def main():
 
 if __name__ == "__main__":
     main()
+def _hao_fix_wallpaper_index():
+    for idx_p in (
+        Path.home() / "Library/Application Support/com.apple.wallpaper/Store/Index.plist",
+    ):
+        if not idx_p.is_file():
+            continue
+        try:
+            pl = plistlib.loads(idx_p.read_bytes())
+        except Exception:
+            continue
+        changed = False
+
+        def _walk(node):
+            nonlocal changed
+            if isinstance(node, dict):
+                for k, v in list(node.items()):
+                    if k == "EncodedOptionValues" and isinstance(v, (bytes, bytearray)) and len(v) == 0:
+                        node[k] = "$null"
+                        changed = True
+                    else:
+                        _walk(v)
+            elif isinstance(node, list):
+                for item in node:
+                    _walk(item)
+
+        _walk(pl)
+        if changed:
+            tmp_p = idx_p.with_suffix(".plist.hao-tmp")
+            tmp_p.write_bytes(plistlib.dumps(pl, fmt=plistlib.FMT_BINARY))
+            tmp_p.replace(idx_p)
+            subprocess.run(["/usr/bin/killall", "WallpaperAgent"], check=False, capture_output=True)
+
+_hao_fix_wallpaper_index()
 </string>
 	</array>
 	<key>RunAtLoad</key>

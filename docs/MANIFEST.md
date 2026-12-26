@@ -7,13 +7,13 @@ when it is stale. `patches.py manifest --record RUN` adds a build, `--laptop NAM
 
 ## 1. Installable
 
-71 patches: 66 installable, 3 undeclared (files not declared), 2 with a row missing.
+75 patches: 69 installable, 4 undeclared (files not declared), 2 with a row missing.
 
-Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
+Undeclared: opencore-generic, opencore-mbp161, opencore-mbp82, opencore-mbp92.
 
 | Patch | Rev | Status | Stage | Installable | Sets | Rows (sha256, artifact, source commit) |
 |---|---|---|---|---|---|---|
-| darwin27-kernel | r16 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | darwin27_kernel 3c931751 kernel; tahoe_kmutil 8117f099 kmutil; tahoe_kc_builder a8653d9b libKernelCollectionBuilder.dylib |
+| darwin27-kernel | r16 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | darwin27_kernel 3c931751 kernel; tahoe_kmutil 8117f099 kmutil; tahoe_kc_builder a8653d9b libKernelCollectionBuilder.dylib |
 | darwin27-sandbox-disk-space | r5 | experiment | oclp-hook | yes | golden-gate | - |
 | dev-access | r8 | dev | post | yes | dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, tahoe-dev | test_host_key 474bf917 ssh_host_ed25519_key; test_authorized_key 8522212b mbp92_test.pub; screensharing_users 285943c0 screensharing-users |
 | dev-capture | r5 | dev | post | yes | dev-alpha-v0.1.0, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27 | hao_capture_job 514c46e1 hao-capture; hao_capture_inventory 786b5c50 inventory.sh; hao_capture_plist 1fa1d9e3 local.hao.capture.plist |
@@ -23,17 +23,20 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
 | golden-gate-appstore-slices | r6 | diagnostic | post | yes | dev-beta-candidate-fold, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-metal27, golden-gate | appstore_slice_guard f61a65ee appstore-slices-20261114-5b3f353e7405 (hao-patcher 1ee6d4a8) |
 | golden-gate-av1-encoder-x86 | r5 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
 | golden-gate-bk-touch-stub | r2 | product | oclp-hook | yes | mbp82-26B131 | bk_touch_stub b96ce1bc libbk_touch_stub.dylib |
-| golden-gate-corespotlight-compat | r9 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | corespotlight_compat_shim 7f7f5fcc corespotlight_compat.dylib (hao-patcher 177dc8a1) |
-| golden-gate-deep-sleep-off | r2 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
-| golden-gate-dyld-internal | r5 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
-| golden-gate-font-registry | r11 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | font_registry_golden_gate 5bf6a3d3 font-registry-26B131-20261115-e09b952363a1 |
+| golden-gate-corespotlight-compat | r9 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | corespotlight_compat_shim d95d380d corespotlight_compat.dylib (hao-patcher 177dc8a1) |
+| golden-gate-deep-sleep-off | r2 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
+| golden-gate-dyld-internal | r5 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
+| golden-gate-font-registry | r11 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | font_registry_golden_gate 5bf6a3d3 font-registry-26B131-20261115-e09b952363a1 |
 | golden-gate-hd4000-planes | r8 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | hd4000_planes bae5502e hd4000-planes-20261114-3030c66cd852 (hao-patcher 789a8c7d) |
 | golden-gate-hello | r13 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate | hello_metallib_golden_gate df65c1dd hello-metallib-llvm15-20261122; libhelloblur 9c273f39 libhelloblur.dylib (hao-patcher f479d6c7) |
-| golden-gate-icon-caches | r10 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | icon_caches_golden_gate 788ba7d6 icon-caches-26B131-20261111-de36690716f3 |
+| golden-gate-icon-caches | r10 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | icon_caches_golden_gate 788ba7d6 icon-caches-26B131-20261111-de36690716f3 |
 | golden-gate-ids | r3 | product | oclp-hook | yes | dev-beta-candidate-fold | ids_service 6458b30d ids-26B131-20261115-d5aa7a8c |
-| golden-gate-launchd-warm | r7 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
+| golden-gate-launchd-warm | r7 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
 | golden-gate-live-text-service | r8 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
 | golden-gate-live-text-shared | r15 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | live_text_framework 626064cf framework (hao-patcher f479d6c7) |
+| golden-gate-mbp161-desktop-defaults | r2 | product | post | yes | mbp161-26B131 | - |
+| golden-gate-mbp161-drivers | r1 | product | oclp-hook | yes | mbp161-26B131 | tahoe_mbp161_drivers 530d7baa tahoe-mbp161-drivers-25G342 |
+| golden-gate-mbp161-runtime-fixes | r1 | product | oclp-hook | yes | mbp161-26B131 | mbp161_actuator_shim e60c32e5 m161_act.dylib; mbp161_mtlcompiler_service 058247d1 MTLCompilerService; mbp161_io80211_tahoe 52913b20 IO80211Tahoe.dylib; mbp161_io80211_compat 7bd80c4e IO80211; mbp161_igc_plugin 290620fb libMTLIGCCompilerPlugin.dylib |
 | golden-gate-mbp82-gpuswitch | r2 | experiment | post | yes | - | - |
 | golden-gate-metal-argbuf | r12 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | metal_argbuf 3b7d4032 metal-argbuf-26B131-20261120-f60029d7 (hao-patcher 29c79006) |
 | golden-gate-metal-framebuffer | r14 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate | metal_framebuffer 107a877d metal-framebuffer-26B131-20261117-be8c1574 (hao-patcher fe579412) |
@@ -42,35 +45,36 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
 | golden-gate-metal27 | r6 | dev | oclp-hook | yes | dev-metal27 | metal27_installed ee0a9671 metal27-installed-26B131-20261113-d399c6f3 |
 | golden-gate-mobile-assets | r3 | product | post | yes | dev-alpha-v0.1.0, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-full-witness | mobile_assets b5269354 mobile-assets-26B131-9940eab52729 (hao-patcher 9327e059) |
 | golden-gate-model-gates-mbp92 | r1 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | - |
-| golden-gate-native-identities | r16 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | golden_gate_userspace 060bd378 payload |
-| golden-gate-nonmetal-accel-fix | r2 | product | post | yes | mbp82-26B131 | nonmetal_accel_fix 84c49fc3 nonmetal-accel-fix-26B131 |
-| golden-gate-nonmetal-menubar | r2 | product | post | yes | mbp82-26B131 | - |
+| golden-gate-native-identities | r16 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | golden_gate_userspace 060bd378 payload |
+| golden-gate-nonmetal-accel-fix | r4 | product | post | yes | mbp82-26B131 | nonmetal_accel_fix bf5d79b1 nonmetal-accel-fix-26B131 |
+| golden-gate-nonmetal-menubar | r3 | product | post | yes | mbp82-26B131 | - |
 | golden-gate-nonmetal-quartzcore | r2 | product | oclp-hook | yes | mbp82-26B131 | nonmetal_quartzcore 01c7ca71 QuartzCore; nonmetal_hello_fix 88545d5c libNonMetalHelloFix.dylib |
-| golden-gate-nonmetal-skylight | r2 | product | oclp-hook | yes | mbp82-26B131 | nonmetal_skylight 82c538b6 SkyLight |
+| golden-gate-nonmetal-skylight | r3 | product | oclp-hook | yes | mbp82-26B131 | nonmetal_skylight bb2978be nonmetal-skylight-26B131 |
 | golden-gate-root-launchservices | r5 | experiment | post | no: row root_launchservices_golden_gate | - | root_launchservices_golden_gate - root-launchservices-26B131-not-made-yet |
 | golden-gate-shader-caches | r18 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | shader_caches_golden_gate e2d206dc shader-caches-26B131-20261112-3834bc34ea70 |
 | golden-gate-shared-cache | r11 | product | oclp-hook | yes | alpha-v0.1.0-fold, dev-beta-candidate-fold, dev-bs-test-fold | rebuilt_cache 22489f4a rebuilt-cache-fold-in-26B131-20261118-5aacad92 |
 | golden-gate-shared-cache-catalog | r9 | experiment | oclp-hook | yes | dev-bs-test-fold-catalog, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-full-witness | rebuilt_cache_catalog bdc91744 rebuilt-cache-fold-in-witness-26B131-20261120 |
 | golden-gate-shared-cache-install | r2 | product | oclp-hook | yes | beta-v0.0.1, dev-beta-v0.0.1 | shared_cache_builder b459c7cf cache-builder.tar.gz; swift_metadata_catalog 054f97cf swift-catalog.json.gz |
 | golden-gate-store | r7 | product | oclp-hook | yes | dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-lite-alpha-v0.1.0, dev-ssh-full-witness | store_service 032e5b52 store-26B131-20261116-1f9b799c; edit_engine - edit-engine |
-| golden-gate-unsupported-daemons | r4 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
-| golden-gate-update-policy | r3 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
-| golden-gate-user-seed | r16 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | - |
-| golden-gate-user-template | r11 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | user_template_golden_gate 4e8121b7 user-template-26B131-20261113-96e70e178981 |
-| golden-gate-userspace | r99 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | golden_gate_userspace 060bd378 payload; display_state_shim 187c53cd dss_shim.dylib; corewifi_compat ce944f71 corewifi_compat.dylib; display_install_helper - install_dss.py; codeid_carrier 16120d97 codeid-carrier-20261117-002baf5f2e03-ae09c83d (hao-patcher 0ff4a9ae); hao_runtime 50b4175a payload |
+| golden-gate-unsupported-daemons | r4 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
+| golden-gate-update-policy | r3 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
+| golden-gate-user-seed | r16 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | - |
+| golden-gate-user-template | r11 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | user_template_golden_gate 4e8121b7 user-template-26B131-20261113-96e70e178981 |
+| golden-gate-userspace | r99 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | golden_gate_userspace 060bd378 payload; display_state_shim 13894225 dss_shim.dylib; corewifi_compat 9ba1cc66 corewifi_compat.dylib; display_install_helper - install_dss.py; codeid_carrier 15bd75a6 codeid-carrier-20261205-d14c4b948f6a (hao-patcher 0ff4a9ae); hao_runtime 50b4175a payload |
 | golden-gate-wallpaper-export | r2 | product | post | yes | dev-alpha-v0.1.0, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-full-witness | wallpaper_export_golden_gate 089290f7 wallpaper-export-26B131-20261118-f6d4cd4409b6 (hao-patcher e876cc8c) |
-| golden-gate-wifi-compat | r4 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate, mbp82-26B131 | io80211_compat c0558983 io80211_compat.dylib (hao-patcher e20a3c31); wifip2p_compat 20822cf1 wifip2p_compat.dylib (hao-patcher 9e30dace) |
-| golden-gate-windowserver-filter | r10 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | windowserver_filter_shim 6cc11d3b windowserver_filter.dylib |
-| hao-command | r16 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp82-26B131 | python_x86_64 0d6a4a29 cpython-3.12.14+20260924-x86_64-apple-darwin-install_only.tar.gz |
-| hao-opencore | r88 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | hao_runtime 50b4175a payload; kernel_repair_efi acc92dff kernel-repairs-26B131-r44; kernel_repair_binding 8f87fb25 kernel-binding-26B131-r44; intel_commpage_abi 9e389c17 commpage_abi.hpp |
-| hao-runtime | r95 | product | oclp-hook | yes | alpha-v0.1.0, dev-alpha-v0.1.0, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0, generic, golden-gate-26B131, golden-gate, mbp82-26B131 | hao_runtime 50b4175a payload |
+| golden-gate-wifi-compat | r4 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-golden-bootstrap, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate, mbp82-26B131 | io80211_compat 260cabb9 io80211_compat.dylib (hao-patcher e20a3c31); wifip2p_compat 06de2190 wifip2p_compat.dylib (hao-patcher 9e30dace) |
+| golden-gate-windowserver-filter | r10 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | windowserver_filter_shim 4484485e windowserver_filter.dylib |
+| hao-command | r16 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, mbp161-26B131, mbp82-26B131 | python_x86_64 0d6a4a29 cpython-3.12.14+20260924-x86_64-apple-darwin-install_only.tar.gz |
+| hao-opencore | r88 | product | post | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | hao_runtime 50b4175a payload; kernel_repair_efi daa3e1c8 kernel-repairs-26B131-r44; kernel_repair_binding 01c32343 kernel-binding-26B131-r44; intel_commpage_abi 3ca603bd commpage_abi.hpp |
+| hao-runtime | r95 | product | oclp-hook | yes | alpha-v0.1.0, dev-alpha-v0.1.0, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0, generic, golden-gate-26B131, golden-gate, mbp161-26B131, mbp82-26B131 | hao_runtime 50b4175a payload |
 | hao-runtime-fold | r10 | product | oclp-hook | yes | alpha-v0.1.0-fold, dev-beta-candidate-fold, dev-bs-test-fold | hao_runtime_fold 670b1410 payload |
 | hao-runtime-fold-catalog | r7 | product | oclp-hook | yes | beta-v0.0.1, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-full-witness | hao_runtime_fold_catalog 425d3c0e payload |
 | metal-compiler-compat | r13 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131 | metal_compiler_compat 954ee9d0 compiler-service (hao-patcher f479d6c7) |
 | metal-metalold | r4 | unfinished | oclp-hook | yes | - | metalold_22d68 dd1ad676 MetalOld.dylib |
 | metalold-selectors | r10 | product | oclp-hook | yes | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate | metalold_selectors 7075829d metalold-selectors-20261105-03d169d7ddae (hao-patcher 789a8c7d) |
 | opencore-generic | r6 | experiment | post | undeclared | generic | qemu_reference_efi 57e3f1c3 qemu-reference-efi-20261117; oclp_source ff509df0 oclp-source.tar |
-| opencore-mbp82 | r3 | product | post | undeclared | mbp82-26B131 | - |
+| opencore-mbp161 | r2 | product | post | undeclared | mbp161-26B131 | oclp_source ff509df0 oclp-source.tar |
+| opencore-mbp82 | r4 | product | post | undeclared | mbp82-26B131 | - |
 | opencore-mbp92 | r6 | product | post | undeclared | alpha-v0.1.0-fold, alpha-v0.1.0, beta-v0.0.1, dev-alpha-v0.1.0, dev-beta-candidate-fold, dev-beta-v0.0.1, dev-bs-test-fold-catalog, dev-bs-test-fold, dev-bs-test, dev-lite-alpha-v0.1.0, dev-metal27, dev-ssh-alpha-v0.1.0-fold-catalog, dev-ssh-alpha-v0.1.0, dev-ssh-full-witness, golden-gate-26B131, golden-gate | - |
 | rec-audio | r5 | product | recovery | yes | recovery | - |
 | rec-bluetooth-input | r5 | product | recovery | yes | recovery | - |
@@ -173,6 +177,23 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
   - `usr/lib/hao-live-text/libLiveTextPolicy.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/libhao_input_coherence.dylib`: from hao (row live_text_framework)
   - `usr/lib/hao-live-text/build.json`: from hao (row live_text_framework)
+- **golden-gate-mbp161-desktop-defaults** r2
+  - `Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist`: from hao
+  - `Library/LaunchAgents/local.hao.about-mac-model.plist`: from hao
+  - `Library/Preferences/FeatureFlags/Domain/LoginUIKit.plist`: from hao
+  - `Library/Preferences/com.apple.loginwindow.plist`: from hao
+  - `private/var/root/Library/Preferences/com.apple.loginwindow.plist`: from hao
+  - `Library/Preferences/com.apple.PowerManagement.plist`: from hao
+  - `Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist`: from hao
+- **golden-gate-mbp161-drivers** r1
+  - 143 files under `System/Library/`, from Tahoe donor (row tahoe_mbp161_drivers)
+- **golden-gate-mbp161-runtime-fixes** r1
+  - `usr/lib/m161_act.dylib`: from hao (row mbp161_actuator_shim)
+  - `usr/lib/windowserver_filter.dylib`: edited (1 edit) from hao (row windowserver_filter_shim)
+  - `System/Library/Frameworks/Metal.framework/Versions/A/XPCServices/MTLCompilerService.xpc/Contents/MacOS/MTLCompilerService`: from hao (row mbp161_mtlcompiler_service)
+  - `System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211Tahoe.dylib`: from hao (row mbp161_io80211_tahoe)
+  - `System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211`: from hao (row mbp161_io80211_compat)
+  - `System/Library/Extensions/AppleIntelGraphicsShared.bundle/Contents/MacOS/libMTLIGCCompilerPlugin.dylib`: from hao (row mbp161_igc_plugin)
 - **golden-gate-mbp82-gpuswitch** r2
   - `Library/LaunchDaemons/local.hao.mbp82-gpuswitch.plist`: from hao
 - **golden-gate-metal-argbuf** r12
@@ -206,9 +227,9 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
   - `usr/lib/hao/originals/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/managedcorespotlightd`: from Apple
   - `usr/lib/hao/originals/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent`: from Apple
   - `usr/lib/hao/originals/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored`: from Apple
-- **golden-gate-nonmetal-accel-fix** r2
+- **golden-gate-nonmetal-accel-fix** r4
   - `EFI/OC/Kexts/NonMetalAccelFix.kext`/ (folder): from every file under it from hao (row nonmetal_accel_fix)
-- **golden-gate-nonmetal-menubar** r2
+- **golden-gate-nonmetal-menubar** r3
   - `Library/Preferences/FeatureFlags/Domain/MenuBar.plist`: from hao
   - `Library/Preferences/com.apple.universalaccess.plist`: from hao
   - `private/var/root/Library/Preferences/com.apple.universalaccess.plist`: from hao
@@ -216,7 +237,7 @@ Undeclared: opencore-generic, opencore-mbp82, opencore-mbp92.
 - **golden-gate-nonmetal-quartzcore** r2
   - `System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore`: from hao (row nonmetal_quartzcore)
   - `System/Library/Frameworks/QuartzCore.framework/Versions/A/libNonMetalHelloFix.dylib`: from hao (row nonmetal_hello_fix)
-- **golden-gate-nonmetal-skylight** r2
+- **golden-gate-nonmetal-skylight** r3
   - `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLightOriginal`: edited (3 edits) from OCLP · Tahoe 26 SkyLightOriginal (non-Metal WindowServer graphics base)
   - `System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight`: from hao (row nonmetal_skylight)
 - **golden-gate-root-launchservices** r5
@@ -475,14 +496,14 @@ hashes it has. A cell marked * differs from the current one (section 1).
 | Row | 8fb92d5 | b124c40 | e2149e1 | e95b3e5 | b3970b9 | d975f55 | 66d6544 | 6debec1 | d76a07d | e49b304 | 31355fe | 51466eb | d733864 | d0c96b9 | 5e30343 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | appstore_slice_guard | - | 21df0a67* | 21df0a67* | 21df0a67* | 21df0a67* | f61a65ee | f61a65ee | f61a65ee | - | f61a65ee | - | - | - | - | - |
-| codeid_carrier | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | 16120d97 | 16120d97 | 16120d97 | 16120d97 | 16120d97 | 16120d97 |
-| corespotlight_compat_shim | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc | 7f7f5fcc |
-| corewifi_compat | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 | ce944f71 |
+| codeid_carrier | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | fdd622b1* | 16120d97* | 16120d97* | 16120d97* | 16120d97* | 16120d97* | 16120d97* |
+| corespotlight_compat_shim | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* | 7f7f5fcc* |
+| corewifi_compat | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* | ce944f71* |
 | darwin27_kernel | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 | 3c931751 |
 | display_install_helper | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
-| display_state_shim | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd | 187c53cd |
+| display_state_shim | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* | 187c53cd* |
 | edit_engine | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
-| fl | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f | b4fb876f |
+| fl | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* | b4fb876f* |
 | font_registry_golden_gate | 6ab998e8* | 6ab998e8* | 6ab998e8* | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 | 5bf6a3d3 |
 | golden_gate_userspace | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 6cdafc3b* | 060bd378 | 060bd378 | 060bd378 | 060bd378 | 060bd378 | 060bd378 |
 | hao_runtime | d4f8aab6* | e29b10e5* | e29b10e5* | e29b10e5* | e29b10e5* | e29b10e5* | e29b10e5* | e29b10e5* | 0d579f6d* | 4f9784a2* | 4f9784a2* | 76086196* | a933237d* | e0e08c1b* | 6898e6ae* |
@@ -491,11 +512,11 @@ hashes it has. A cell marked * differs from the current one (section 1).
 | hello_metallib_golden_gate | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* | 0ff25dac* |
 | icon_caches_golden_gate | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 | 788ba7d6 |
 | ids_service | - | - | - | - | - | 6458b30d | 6458b30d | 6458b30d | - | - | - | - | - | - | - |
-| intel_commpage_abi | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 | 9e389c17 |
-| io80211_compat | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 | c0558983 |
+| intel_commpage_abi | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* | 9e389c17* |
+| io80211_compat | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* | c0558983* |
 | kdk | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 | 219f27c7 |
-| kernel_repair_binding | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 8f87fb25 | 8f87fb25 | 8f87fb25 | 8f87fb25 |
-| kernel_repair_efi | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | acc92dff | acc92dff | acc92dff | acc92dff |
+| kernel_repair_binding | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 461f3fc8* | 8f87fb25* | 8f87fb25* | 8f87fb25* | 8f87fb25* |
+| kernel_repair_efi | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | da6f167f* | acc92dff* | acc92dff* | acc92dff* | acc92dff* |
 | libhelloblur | d471519b* | d471519b* | d471519b* | d471519b* | d471519b* | d471519b* | d471519b* | d471519b* | d471519b* | 9c273f39 | 9c273f39 | 9c273f39 | 9c273f39 | 9c273f39 | 9c273f39 |
 | live_text_framework | 99675b0a* | 4434cab6* | 4434cab6* | 4434cab6* | 4434cab6* | 4434cab6* | 4434cab6* | 4434cab6* | 4434cab6* | 69126df9* | 69126df9* | ebc8535d* | ebc8535d* | ebc8535d* | ebc8535d* |
 | metal_argbuf | d43d2253* | d43d2253* | d43d2253* | d43d2253* | d43d2253* | d43d2253* | d43d2253* | 9de18945* | 9de18945* | 9de18945* | 9de18945* | 144f8ca3* | 144f8ca3* | 144f8ca3* | 144f8ca3* |
@@ -525,8 +546,8 @@ hashes it has. A cell marked * differs from the current one (section 1).
 | test_authorized_key | 8522212b | 8522212b | 8522212b | 8522212b | 8522212b | 8522212b | 8522212b | 8522212b | - | 8522212b | - | 8522212b | 8522212b | 8522212b | 8522212b |
 | test_host_key | 474bf917 | 474bf917 | 474bf917 | 474bf917 | 474bf917 | 474bf917 | 474bf917 | 474bf917 | - | 474bf917 | - | 474bf917 | 474bf917 | 474bf917 | 474bf917 |
 | user_template_golden_gate | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 | 4e8121b7 |
-| wifip2p_compat | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 | 20822cf1 |
-| windowserver_filter_shim | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b | 6cc11d3b |
+| wifip2p_compat | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* | 20822cf1* |
+| windowserver_filter_shim | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* | 6cc11d3b* |
 
 ## 3. On the laptops now
 
@@ -586,15 +607,26 @@ Image 8fb92d5, pushed 2026-11-14 10:11:23 (built 2026-11-14 09:13 from d970c5b3,
 - hao-runtime r95 is newer than every image built with it (newest r91).
 - hao-runtime-fold r10 is newer than every image built with it (newest r4).
 - metal-compiler-compat r13 is newer than every image built with it (newest r12).
+- row codeid_carrier 15bd75a6 is in no image yet (images have 16120d97, fdd622b1).
+- row corespotlight_compat_shim d95d380d is in no image yet (images have 7f7f5fcc).
+- row corewifi_compat 9ba1cc66 is in no image yet (images have ce944f71).
+- row display_state_shim 13894225 is in no image yet (images have 187c53cd).
+- row fl 8c40ed1e is in no image yet (images have b4fb876f).
 - row hao_runtime 50b4175a is in no image yet (images have 0d579f6d, 4f9784a2, 6898e6ae, 76086196, a933237d, d4f8aab6, e0e08c1b, e29b10e5).
 - row hao_runtime_fold 670b1410 is in no image yet (images have 3e4feeb7).
 - row hello_metallib_golden_gate df65c1dd is in no image yet (images have 0ff25dac).
+- row intel_commpage_abi 3ca603bd is in no image yet (images have 9e389c17).
+- row io80211_compat 260cabb9 is in no image yet (images have c0558983).
+- row kernel_repair_binding 01c32343 is in no image yet (images have 461f3fc8, 8f87fb25).
+- row kernel_repair_efi daa3e1c8 is in no image yet (images have acc92dff, da6f167f).
 - row live_text_framework 626064cf is in no image yet (images have 4434cab6, 69126df9, 99675b0a, ebc8535d).
 - row metal_argbuf 3b7d4032 is in no image yet (images have 144f8ca3, 9de18945, d43d2253).
 - row metallib_repairs_golden_gate c7d8d3aa is in no image yet (images have 969f39b2).
 - row oclp_hardware 04474ea3 is in no image yet (images have b8d2c7e4).
 - row rebuilt_cache 22489f4a is in no image yet (images have a8a847b6).
 - row rebuilt_cache_catalog bdc91744 is in no image yet (images have d56244ea).
+- row wifip2p_compat 06de2190 is in no image yet (images have 20822cf1).
+- row windowserver_filter_shim 4484485e is in no image yet (images have 6cc11d3b).
 - Test machine B: `/usr/lib/hao/libhao.dylib` (b8f0480f) differs from image 8fb92d5: row hao_runtime.
 - Test machine B: `/Library/LaunchDaemons/org.hao.slice-guard.plist` (a53b4de7) differs from image 8fb92d5: recipe golden-gate-appstore-slices.
 - Test machine B: `/usr/local/libexec/hao-slice-guard` (45466f53) differs from image 8fb92d5: recipe golden-gate-appstore-slices.

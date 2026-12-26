@@ -118,8 +118,8 @@ echo "Assembly storage after local source/hook copies:"
 df -k "$W"
 set --
 [ -z "$DISK" ] || set -- --disk "$DISK" --confirm-disk "$CONFIRM" $EXTERNAL ${IDENTITY:+--disk-identity "$IDENTITY"}
-[ -z "$NOCACHE" ] || set -- "$@" $NOCACHE
 [ -z "${GPU_MODE:-}" ] || set -- "$@" --gpu-mode "$GPU_MODE"
+[ -z "$NOCACHE" ] || set -- "$@" $NOCACHE
 "$W/py/bin/python3.12" -I -B "$W/source/kit.py" render "$G" "$W" --out "$W/config.json" "$@" || exit $?
 set --
 [ -z "$RESUME" ] || set -- --resume "$RESUME"

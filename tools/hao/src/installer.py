@@ -139,6 +139,8 @@ def gpu_modes_for(a, profile=None):
         target = a.profile_data.get('target')
     if not target and getattr(a, 'model', None):
         target, _ = DETECT.target_for_model(a.model)
+    if not target and BUILD.image_profile(a):
+        target = (BUILD.image_profiles().get(BUILD.image_profile(a)) or {}).get('target')
     if not target and getattr(a, 'profile', None) and not BUILD.image_profile(a):
         try:
             data = json.loads(Path(a.profile).expanduser().read_text())
@@ -182,7 +184,8 @@ def ask_gpu_mode(a, c, profile=None):
     if default_id not in valid:
         default_id = modes.get('default') if modes.get('default') in valid else choices_spec[0]['id']
     default_num = next((i + 1 for i, r in enumerate(choices_spec) if r['id'] == default_id), 1)
-    if sys.stdin.isatty() and not getattr(a, 'confirm', None):
+    c_tty = (hasattr(getattr(c, 'out', None), 'isatty') and c.out.isatty()) or getattr(c, 'interactive_gpu', False)
+    if (sys.stdin.isatty() or getattr(c, 'interactive_gpu', False)) and c_tty and not getattr(a, 'confirm', None):
         picked = choose(c, 'gpu', modes['question'], [(r['label'], r['id']) for r in choices_spec], default=default_num)
         a.gpu = picked
         return picked
@@ -716,6 +719,8 @@ def create_installer(a, c, host, acquire=None):
                   unproven=list(getattr(a, 'unproven_reasons', None) or []))   # its install launcher passes --unproven
     if getattr(a, 'image_profile', None):
         record['profile'] = a.image_profile
+    if getattr(a, 'gpu', None):
+        record['gpu_mode'] = a.gpu
     if folder is not None:
         try:
             rec = STICK.write_kit(folder, kit, TOP, signed_release(a, release_path) if release else None, record)

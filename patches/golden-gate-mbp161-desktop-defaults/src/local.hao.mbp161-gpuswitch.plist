@@ -8,7 +8,7 @@
 	<array>
 		<string>/bin/sh</string>
 		<string>-c</string>
-		<string>if [ -f /private/var/db/.hao-mbp161-gpuswitch ]; then exit 0; fi; while ! /usr/bin/pmset -a gpuswitch 2; do sleep 30; done; : &gt; /private/var/db/.hao-mbp161-gpuswitch</string>
+		<string>if [ -f /private/var/db/.hao-mbp161-gpuswitch-manual ]; then exit 0; fi; /usr/bin/defaults write /Library/Preferences/com.apple.loginwindow NSSolariumEnabled -bool false || true; /usr/bin/defaults write /Library/Preferences/com.apple.loginwindow NSGlassEnabled -bool false || true; /usr/bin/defaults write /Library/Preferences/com.apple.loginwindow SolariumEnabled -bool false || true; /usr/bin/defaults write /private/var/root/Library/Preferences/com.apple.loginwindow NSSolariumEnabled -bool false || true; /usr/bin/defaults write /private/var/root/Library/Preferences/com.apple.loginwindow NSGlassEnabled -bool false || true; /usr/bin/defaults write /private/var/root/Library/Preferences/com.apple.loginwindow SolariumEnabled -bool false || true; /usr/sbin/chown root:wheel /Library/Preferences/com.apple.loginwindow.plist 2&gt;/dev/null || true; /bin/chmod 0644 /Library/Preferences/com.apple.loginwindow.plist 2&gt;/dev/null || true; SW=$(/usr/bin/plutil -extract "AC Power.GPUSwitch" raw /Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist 2&gt;/dev/null || echo 1); case "$SW" in 0|1) ;; *) SW=1 ;; esac; i=0; while [ $i -lt 20 ]; do if /usr/bin/pmset -a gpuswitch "$SW"; then break; fi; i=$((i+1)); sleep 2; done; : &gt; /private/var/db/.hao-mbp161-gpuswitch</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

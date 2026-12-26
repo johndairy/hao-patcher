@@ -252,10 +252,15 @@ Revision r15, status product. [Recipe](../patches/golden-gate-live-text-shared/R
 
 ## golden-gate-mbp161-desktop-defaults
 
-Revision r1, status product. [Recipe](../patches/golden-gate-mbp161-desktop-defaults/README.md)
+Revision r2, status product. [Recipe](../patches/golden-gate-mbp161-desktop-defaults/README.md)
 
-- `Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist`: whole file from hao. Launchd daemon (root 644, Data volume): runs pmset -a gpuswitch 2 once at first boot to keep Automatic Graphics Switching active and avoid VectorKit discrete-mux flicker, leaving /private/var/db/.hao-mbp161-gpuswitch.
-- `Library/LaunchAgents/local.hao.about-mac-model.plist`: whole file from hao. Launchd agent (root 644, Data volume): populates com.apple.SystemProfiler cachedSerial, CPU Names, and ModelNames at login so About This Mac shows the size and year subtitle (16-inch, 2019).
+- `Library/LaunchDaemons/local.hao.mbp161-gpuswitch.plist`: whole file from hao. Launchd daemon (root 644, Data volume): reads the build's seeded AC Power.GPUSwitch (1 for dgpu, 0 for igpu) and enforces pmset -a gpuswitch on 26B131 boot to prevent dynamic GMUX Liquid Glass corruption while reinforcing loginwindow Solarium opt-out defaults.
+- `Library/LaunchAgents/local.hao.about-mac-model.plist`: whole file from hao. Launchd agent (root 644, Data volume): populates com.apple.SystemProfiler model subtitle (16-inch, 2019) and repairs 0-byte EncodedOptionValues in com.apple.wallpaper/Store/Index.plist at login so WallpaperAgent avoids NSCocoaErrorDomain Code=4864 Lock Screen decode errors.
+- `Library/Preferences/FeatureFlags/Domain/LoginUIKit.plist`: whole file from hao. FeatureFlags override (root 644, Data volume): disables LoginUIKit/Solarium on Data volume.
+- `Library/Preferences/com.apple.loginwindow.plist`: whole file from hao. Data volume; apply.sh seeds AppKit NSSolariumEnabled=false for loginwindow (root:wheel 644) before first boot so _LUIFeatureEnabled(4) -> _NSSolariumEnabled() selects LUI2BigTimeTextField on the Lock Screen. Seed (macOS changes it after install): Loginwindow updates RecentUsers and console session state at boot and login.
+- `private/var/root/Library/Preferences/com.apple.loginwindow.plist`: whole file from hao. Data volume; apply.sh seeds AppKit NSSolariumEnabled=false for loginwindow (root:wheel 644) before first boot so _LUIFeatureEnabled(4) -> _NSSolariumEnabled() selects LUI2BigTimeTextField on the Lock Screen. Seed (macOS changes it after install): Loginwindow updates RecentUsers and console session state at boot and login.
+- `Library/Preferences/com.apple.PowerManagement.plist`: whole file from hao. Data volume; apply.sh seeds exclusive GPUSwitch (1 for dgpu, 0 for igpu) across AC and Battery profiles matching HAO_GPU_MODE. Seed (macOS changes it after install): Powerd and pmset update power management preferences at boot and runtime.
+- `Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist`: whole file from hao. Data volume; apply.sh seeds exclusive GPUSwitch (1 for dgpu, 0 for igpu) in SystemConfiguration across AC and Battery profiles matching HAO_GPU_MODE. Seed (macOS changes it after install): Powerd and pmset update SystemConfiguration power management preferences at boot and runtime.
 
 ## golden-gate-mbp161-drivers
 

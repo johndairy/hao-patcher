@@ -122,6 +122,17 @@ def assemble_onto(a, c, host, path, info, policy, run=subprocess.call):
             raise Stopped('preparing the kit failed', untouched='nothing was written to the disk',
                           options=['the record is in %s' % record])
         kit = work / 'stage' / 'share'
+        # normalize root-extracted tarball modes (e.g. py/bin 0775)
+        for _dp, _dns, _fns in os.walk(work / 'stage', followlinks=False):
+            for _n in (*_dns, *_fns):
+                _p = os.path.join(_dp, _n)
+                _m = os.lstat(_p).st_mode & 0o7777
+                if _m & 0o022:
+                    try:
+                        os.chmod(_p, _m & ~0o022, follow_symlinks=False)
+                    except (NotImplementedError, OSError):
+                        if not os.path.islink(_p):
+                            os.chmod(_p, _m & ~0o022)
     if not (kit / 'kit.json').is_file():
         raise Stopped('%s is no kit (no kit.json)' % kit, untouched='nothing was written to the disk')
     local = assembly_local(a, work)

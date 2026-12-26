@@ -405,6 +405,20 @@
   "opencore_reasons": {
    "nvram-add:4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch=sbvmm": "OCLP RestrictEvents: enables VMM board-id compatibility patching on MacBookPro16,1 for Darwin 27"
   },
-  "kext_provenance": {}
+  "kext_provenance": {},
+  "gpu_modes": {
+   "default": "dgpu",
+   "question": "Which GPU should MacBookPro16,1 use exclusively?  (dynamic muxing is disabled)",
+   "choices": [
+    {
+     "id": "dgpu",
+     "label": "Dedicated GPU \u2014 AMD Radeon Pro 5300M/5500M/5600M (full Metal & external USB-C displays; locked on AC & Battery)"
+    },
+    {
+     "id": "igpu",
+     "label": "Integrated GPU \u2014 Intel UHD Graphics 630 (cooler battery operation on internal Retina display; external displays disabled)"
+    }
+   ]
+  }
  }
 }

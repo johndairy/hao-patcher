@@ -13,4 +13,5 @@ NEEDS VALIDATION: Boot-tested on physical `MacBookPro16,1` (`Mac-E1008331FDC9686
 
 ## Revisions
 
+- r2 2026-12-25 Support exclusive `HAO_GPU_MODE` (`dgpu` vs `igpu`) OpenCore NVRAM mux policy, Navi 14 PCI disablement, and `AppleMuxControl2` BootKC exclusion.
 - r1 2026-12-21 OpenCore T2 AVX2 cryptex configuration for MacBookPro16,1 verified statically; full desktop boot validation pending.

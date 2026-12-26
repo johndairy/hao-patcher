@@ -1,5 +1,6 @@
-"""Configure MacBookPro16,1 (T2 + AVX2 + Navi 14 / UHD 630) OpenCore kexts and boot-args for Darwin 27."""
+"""Configure MacBookPro16,1 (T2 + AVX2 + Navi 14 / UHD 630) OpenCore kexts, boot-args, and exclusive iGPU/dGPU lock for Darwin 27."""
 import io
+import os
 from pathlib import Path
 import plistlib
 import shutil
@@ -8,7 +9,21 @@ import tarfile
 import zipfile
 
 NV_APPLE_GUID = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+NV_MUX_GUID = "FA4CE28D-B62F-4C99-9CC3-6815686E30F9"
+DGPU_PCI_PATH = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)"
+DGPU_HDA_PCI_PATH = "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x0,0x1)"
 MBP161_BOOT_ARGS = ("-crypt_force_avx", "-no_compat_check")
+
+IGPU_BOOTKC_BLOCKS = ["com.apple.driver.AppleMuxControl2"]
+ALL_MANAGED_BLOCKS = set(IGPU_BOOTKC_BLOCKS)
+
+DISABLED_GPU_PROPS = {
+    "class-code": bytes.fromhex("FFFFFFFF"),
+    "device-id": bytes.fromhex("FFFF0000"),
+    "IOName": "Dortania Disabled Card",
+    "name": "Dortania Disabled Card",
+}
+DISABLED_GPU_DEL = ["class-code", "device-id", "IOName", "name"]
 
 WANTED_OCLP_KEXTS = (
     ("CryptexFixup.kext", "Contents/MacOS/CryptexFixup", "OS cryptex APFS root-hash bypass on Darwin 27 (requires -crypt_force_avx on AVX2)"),
@@ -66,7 +81,63 @@ def extract_kext_from_oclp_source(oclp_src: Path, bundle_name: str, dst_kexts: P
             out.write_bytes(zf.read(name))
 
 
-def apply(esp: Path, oclp_src: Path) -> None:
+def apply_exclusive_gpu_mode(cfg: dict, mode: str) -> None:
+    if mode not in ("igpu", "dgpu"):
+        raise ValueError(f"Unsupported HAO_GPU_MODE={mode!r}; expected 'igpu' or 'dgpu'")
+
+    nv_add_all = cfg.setdefault("NVRAM", {}).setdefault("Add", {})
+    nv_del_all = cfg.setdefault("NVRAM", {}).setdefault("Delete", {})
+
+    nv_mux_add = nv_add_all.setdefault(NV_MUX_GUID, {})
+    nv_mux_del = nv_del_all.setdefault(NV_MUX_GUID, [])
+    if "gpu-power-prefs" not in nv_mux_del:
+        nv_mux_del.append("gpu-power-prefs")
+
+    nv_app_add = nv_add_all.setdefault(NV_APPLE_GUID, {})
+    nv_app_del = nv_del_all.setdefault(NV_APPLE_GUID, [])
+    if "gpu-policy" not in nv_app_del:
+        nv_app_del.append("gpu-policy")
+
+    dp_add = cfg.setdefault("DeviceProperties", {}).setdefault("Add", {})
+    dp_del = cfg.setdefault("DeviceProperties", {}).setdefault("Delete", {})
+
+    blocks = [
+        b for b in cfg.setdefault("Kernel", {}).setdefault("Block", [])
+        if b.get("Identifier") not in ALL_MANAGED_BLOCKS
+    ]
+
+    if mode == "igpu":
+        nv_mux_add["gpu-power-prefs"] = bytes.fromhex("01000000")
+        nv_app_add["gpu-policy"] = bytes.fromhex("00")
+        dp_add[DGPU_PCI_PATH] = dict(DISABLED_GPU_PROPS)
+        dp_del[DGPU_PCI_PATH] = list(DISABLED_GPU_DEL)
+        dp_add[DGPU_HDA_PCI_PATH] = dict(DISABLED_GPU_PROPS)
+        dp_del[DGPU_HDA_PCI_PATH] = list(DISABLED_GPU_DEL)
+        want_blocks = list(IGPU_BOOTKC_BLOCKS)
+    else:
+        nv_mux_add["gpu-power-prefs"] = bytes.fromhex("00000000")
+        nv_app_add["gpu-policy"] = bytes.fromhex("01")
+        dp_add.pop(DGPU_PCI_PATH, None)
+        dp_del.pop(DGPU_PCI_PATH, None)
+        dp_add.pop(DGPU_HDA_PCI_PATH, None)
+        dp_del.pop(DGPU_HDA_PCI_PATH, None)
+        want_blocks = []
+
+    for bid in want_blocks:
+        blocks.append({
+            "Arch": "x86_64",
+            "Comment": f"Exclusive {mode} mode: disable {bid} in BootKC",
+            "Enabled": True,
+            "Identifier": bid,
+            "MaxKernel": "",
+            "MinKernel": "20.0.0",
+            "Strategy": "Exclude",
+        })
+    cfg["Kernel"]["Block"] = blocks
+
+
+def apply(esp: Path, oclp_src: Path, gpu_mode: str | None = None) -> None:
+    mode = (gpu_mode or os.environ.get("HAO_GPU_MODE") or "dgpu").strip().lower()
     kexts_dir = esp / "EFI/OC/Kexts"
     kexts_dir.mkdir(parents=True, exist_ok=True)
     for dsym in list(kexts_dir.glob("*.dSYM")):
@@ -111,9 +182,14 @@ def apply(esp: Path, oclp_src: Path) -> None:
             args.append(arg)
     nv_apple["boot-args"] = " ".join(args)
 
+    apply_exclusive_gpu_mode(cfg, mode)
+
     cfg_path.write_bytes(plistlib.dumps(cfg))
-    print(f"Configured MacBookPro16,1 OpenCore EFI (boot-args: {nv_apple['boot-args']})")
+    print(f"Configured MacBookPro16,1 OpenCore EFI (gpu_mode: {mode}, boot-args: {nv_apple['boot-args']})")
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]), Path(sys.argv[2]))
+    esp_arg = Path(sys.argv[1])
+    oclp_arg = Path(sys.argv[2])
+    mode_arg = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else None
+    apply(esp_arg, oclp_arg, gpu_mode=mode_arg)
